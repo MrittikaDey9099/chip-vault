@@ -1,0 +1,165 @@
+{% load static %}
+<!-- Centered Slider Section -->
+<section class="slider-section py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-8">
+                <div class="slider-container text-center mb-4">
+                    <h2 class="slider-title mb-3" style="color: #c4b5fd;">
+                        <i class="fas fa-bolt me-2"></i>Featured Laptops
+                    </h2>
+                    <p class="slider-subtitle mb-4" style="color: #94a3b8;">
+                        Discover our top picks for gaming, productivity, and creativity
+                    </p>
+                </div>
+                
+                <!-- Slider/Carousel -->
+                <div id="featuredSlider" class="carousel slide" data-bs-ride="carousel">
+                    <!-- Indicators -->
+                    <div class="carousel-indicators">
+                        {% for laptop in featured_laptops|slice:":5" %}
+                        <button type="button" data-bs-target="#featuredSlider" 
+                                data-bs-slide-to="{{ forloop.counter0 }}" 
+                                class="{% if forloop.first %}active{% endif %}" 
+                                aria-label="Slide {{ forloop.counter }}"></button>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Slides -->
+                    <div class="carousel-inner rounded-4" style="box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);">
+                        {% for laptop in featured_laptops|slice:":5" %}
+                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                            <div class="slider-card">
+                                <div class="row g-0">
+                                    <!-- Laptop Image/Icon -->
+                                    <div class="col-md-6">
+                                        <div class="slider-image-container">
+                                            <div class="laptop-icon-placeholder">
+                                                <i class="fas fa-laptop fa-5x" style="color: #8b5cf6;"></i>
+                                                {% if laptop.discount_price %}
+                                                <div class="discount-badge">
+                                                    -{{ laptop.discount_percentage }}%
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Laptop Details -->
+                                    <div class="col-md-6">
+                                        <div class="slider-content p-4">
+                                            <h3 class="slider-laptop-title mb-3">{{ laptop.title }}</h3>
+                                            
+                                            <div class="slider-price mb-3">
+                                                <span class="current-price">${{ laptop.current_price }}</span>
+                                                {% if laptop.discount_price %}
+                                                <span class="old-price">${{ laptop.price }}</span>
+                                                {% endif %}
+                                            </div>
+                                            
+                                            <div class="slider-specs mb-4">
+                                                <div class="spec-item">
+                                                    <i class="fas fa-microchip me-2" style="color: #8b5cf6;"></i>
+                                                    <span>{{ laptop.processor }}</span>
+                                                </div>
+                                                <div class="spec-item">
+                                                    <i class="fas fa-memory me-2" style="color: #8b5cf6;"></i>
+                                                    <span>{{ laptop.ram }}GB RAM</span>
+                                                </div>
+                                                <div class="spec-item">
+                                                    <i class="fas fa-hdd me-2" style="color: #8b5cf6;"></i>
+                                                    <span>{{ laptop.storage }}</span>
+                                                </div>
+                                                <div class="spec-item">
+                                                    <i class="fas fa-desktop me-2" style="color: #8b5cf6;"></i>
+                                                    <span>{{ laptop.display_size }}" Display</span>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="slider-actions">
+                                                <a href="{% url 'store:laptop-detail' laptop.slug %}" 
+                                                   class="btn btn-view-details me-3">
+                                                    <i class="fas fa-eye me-1"></i> View Details
+                                                </a>
+                                                <button class="btn btn-add-to-cart" 
+                                                        hx-post="{% url 'store:add-to-cart' laptop.id %}"
+                                                        hx-target="#cart-count"
+                                                        hx-swap="outerHTML">
+                                                    <i class="fas fa-cart-plus me-1"></i> Add to Cart
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="carousel-item active">
+                            <div class="slider-card">
+                                <div class="slider-placeholder p-5 text-center">
+                                    <i class="fas fa-laptop fa-4x mb-3" style="color: #8b5cf6;"></i>
+                                    <h4>No Featured Laptops Yet</h4>
+                                    <p class="text-muted">Check back soon for our featured products!</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Controls -->
+                    <button class="carousel-control-prev" type="button" data-bs-target="#featuredSlider" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#featuredSlider" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                </div>
+                
+                <!-- Slider Navigation Dots (Custom) -->
+                <div class="slider-dots mt-4">
+                    {% for laptop in featured_laptops|slice:":5" %}
+                    <button class="slider-dot {% if forloop.first %}active{% endif %}" 
+                            data-bs-target="#featuredSlider" 
+                            data-bs-slide-to="{{ forloop.counter0 }}">
+                        <span class="visually-hidden">Slide {{ forloop.counter }}</span>
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .laptop-icon-placeholder {
+        width: 100%;
+        height: 100%;
+        min-height: 250px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+        position: relative;
+    }
+    
+    .laptop-icon-placeholder i {
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+            opacity: 1;
+        }
+        50% {
+            transform: scale(1.1);
+            opacity: 0.8;
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+</style>

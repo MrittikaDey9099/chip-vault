@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Wishlist - The Chip Vault{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card" style="background-color: #1a1a2e; border-color: #6b21a8;">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="avatar-circle mx-auto mb-3" style="width: 100px; height: 100px;">
+                            <span style="color: white; font-weight: bold; font-size: 2rem;">{{ user.username|first|upper }}</span>
+                        </div>
+                        <h5 class="card-title mb-1">{{ user.username }}</h5>
+                        <p class="text-muted mb-0">{{ user.email }}</p>
+                    </div>
+                    
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'accounts:profile' %}" 
+                           class="list-group-item list-group-item-action" 
+                           style="background-color: #1a1a2e; border-color: #6b21a8; color: #e2e8f0;">
+                            <i class="fas fa-user me-2"></i>Profile
+                        </a>
+                        <a href="{% url 'accounts:orders' %}" 
+                           class="list-group-item list-group-item-action" 
+                           style="background-color: #1a1a2e; border-color: #6b21a8; color: #e2e8f0;">
+                            <i class="fas fa-box me-2"></i>My Orders
+                        </a>
+                        <a href="{% url 'accounts:wishlist' %}" 
+                           class="list-group-item list-group-item-action active" 
+                           style="background-color: rgba(139, 92, 246, 0.1); border-color: #6b21a8; color: #c4b5fd;">
+                            <i class="fas fa-heart me-2"></i>Wishlist
+                        </a>
+                        <a href="#" 
+                           class="list-group-item list-group-item-action" 
+                           style="background-color: #1a1a2e; border-color: #6b21a8; color: #e2e8f0;">
+                            <i class="fas fa-cog me-2"></i>Settings
+                        </a>
+                        <a href="{% url 'accounts:logout' %}" 
+                           class="list-group-item list-group-item-action" 
+                           style="background-color: #1a1a2e; border-color: #6b21a8; color: #ef4444;">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <div class="card mb-4" style="background-color: #1a1a2e; border-color: #6b21a8;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="card-title mb-0" style="color: #c4b5fd;">
+                            <i class="fas fa-heart me-2" style="color: #ef4444;"></i>My Wishlist
+                        </h4>
+                        <button class="btn btn-outline-light">
+                            <i class="fas fa-plus me-2"></i>Add More
+                        </button>
+                    </div>
+                    
+                    {% if wishlist_items %}
+                    <div class="row">
+                        {% for item in wishlist_items %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="product-card h-100">
+                                <button class="btn btn-sm btn-danger position-absolute" 
+                                        style="top: 10px; left: 10px; z-index: 2;">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                
+                                {% if item.laptop.discount_price %}
+                                <span class="discount-badge">-{{ item.laptop.discount_percentage }}%</span>
+                                {% endif %}
+                                
+                                <img src="{% if item.laptop.image %}{{ item.laptop.image.url }}{% else %}{% static 'images/default-laptop.jpg' %}{% endif %}" 
+                                     alt="{{ item.laptop.title }}" class="product-image">
+                                
+                                <div class="p-3">
+                                    <h5 class="product-title">{{ item.laptop.title }}</h5>
+                                    <p class="mb-2">
+                                        <span class="product-price">${{ item.laptop.current_price }}</span>
+                                        {% if item.laptop.discount_price %}
+                                        <span class="product-old-price ms-2">${{ item.laptop.price }}</span>
+                                        {% endif %}
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">{{ item.laptop.processor }} • {{ item.laptop.ram }}GB RAM</small>
+                                        <button class="btn btn-sm" 
+                                                style="background: linear-gradient(45deg, #6b21a8, #8b5cf6); color: white;"
+                                                hx-post="{% url 'store:add-to-cart' item.laptop.id %}"
+                                                hx-target="#cart-count"
+                                                hx-swap="outerHTML">
+                                            <i class="fas fa-cart-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-heart fa-4x mb-4" style="color: #8b5cf6;"></i>
+                        <h4 style="color: #c4b5fd;">Your Wishlist is Empty</h4>
+                        <p class="text-muted mb-4">Save items you like to your wishlist for later.</p>
+                        <a href="{% url 'store:laptop-list' %}" class="btn" 
+                           style="background: linear-gradient(45deg, #6b21a8, #8b5cf6); color: white;">
+                            <i class="fas fa-shopping-cart me-2"></i>Browse Products
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

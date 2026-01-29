@@ -1,0 +1,123 @@
+<!-- templates/store/components/laptop_card.html -->
+<div class="card h-100 border-0 shadow-sm">
+    <!-- Sale/Featured Badge -->
+    {% if laptop.is_featured %}
+    <div class="position-absolute top-0 start-0 m-2">
+        <span class="badge bg-danger">Featured</span>
+    </div>
+    {% endif %}
+    {% if laptop.discount_price %}
+    <div class="position-absolute top-0 end-0 m-2">
+        <span class="badge bg-success">Save {{ laptop.discount_percentage }}%</span>
+    </div>
+    {% endif %}
+    
+    <!-- Product Image -->
+    <div class="card-img-top-container" style="height: 200px; overflow: hidden; background-color: #f8f9fa;">
+        {% if laptop.image %}
+        <img src="{{ laptop.image.url }}" class="card-img-top h-100 w-100" alt="{{ laptop.name }}"
+             style="object-fit: contain; padding: 20px;">
+        {% else %}
+        <div class="h-100 d-flex align-items-center justify-content-center">
+            <i class="bi bi-laptop text-secondary" style="font-size: 4rem;"></i>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Card Body -->
+    <div class="card-body d-flex flex-column">
+        <h5 class="card-title fw-bold">{{ laptop.name|truncatechars:50 }}</h5>
+        
+        <!-- Brand and Category -->
+        <div class="mb-2">
+            {% if laptop.brand %}
+            <small class="text-muted">{{ laptop.brand.name }}</small>
+            {% endif %}
+            {% if laptop.category %}
+            <small class="text-muted ms-2">• {{ laptop.category.name }}</small>
+            {% endif %}
+        </div>
+        
+        <!-- Specifications -->
+        <div class="specs mb-3">
+            {% if laptop.processor %}
+            <div class="d-flex align-items-center mb-1">
+                <i class="bi bi-cpu me-2 text-primary small"></i>
+                <small>{{ laptop.processor|truncatechars:30 }}</small>
+            </div>
+            {% endif %}
+            {% if laptop.ram %}
+            <div class="d-flex align-items-center mb-1">
+                <i class="bi bi-memory me-2 text-primary small"></i>
+                <small>{{ laptop.ram }}</small>
+            </div>
+            {% endif %}
+            {% if laptop.storage %}
+            <div class="d-flex align-items-center mb-1">
+                <i class="bi bi-hdd me-2 text-primary small"></i>
+                <small>{{ laptop.storage }}</small>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Price -->
+        <div class="mt-auto">
+            {% if laptop.discount_price %}
+            <div class="d-flex align-items-center">
+                <h4 class="text-danger fw-bold mb-0">${{ laptop.discount_price }}</h4>
+                <del class="text-muted ms-2">${{ laptop.price }}</del>
+            </div>
+            {% else %}
+            <h4 class="text-primary fw-bold mb-0">${{ laptop.price }}</h4>
+            {% endif %}
+            
+            <!-- Stock Status -->
+            {% if laptop.in_stock %}
+            <div class="d-flex align-items-center text-success mb-2">
+                <i class="bi bi-check-circle-fill me-1 small"></i>
+                <small>In Stock</small>
+            </div>
+            {% else %}
+            <div class="d-flex align-items-center text-danger mb-2">
+                <i class="bi bi-x-circle-fill me-1 small"></i>
+                <small>Out of Stock</small>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="d-grid gap-2">
+            <a href="{% url 'store:laptop_detail' laptop.id %}" 
+               class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-eye me-1"></i> View Details
+            </a>
+            {% if laptop.in_stock %}
+            <button class="btn btn-success btn-sm add-to-cart" 
+                    data-id="{{ laptop.id }}"
+                    onclick="addToCart('{{ laptop.id }}')">
+                <i class="bi bi-cart-plus me-1"></i> Add to Cart
+            </button>
+            {% else %}
+            <button class="btn btn-secondary btn-sm" disabled>
+                <i class="bi bi-cart-x me-1"></i> Out of Stock
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+}
+.card-img-top-container img {
+    transition: transform 0.5s ease;
+}
+.card:hover .card-img-top-container img {
+    transform: scale(1.05);
+}
+</style>

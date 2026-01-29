@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Email Diagnostic</title>
+</head>
+<body>
+    <h1>Email Diagnostic Results</h1>
+    <div style="background: #f0f0f0; padding: 20px; border-radius: 5px;">
+        <p><strong>Username:</strong> {{ user.username }}</p>
+        <p><strong>Email:</strong> {{ email }}</p>
+        <p><strong>Customer ID:</strong> {{ customer.id }}</p>
+        <p><strong>Status:</strong> ✅ Email is valid for SSLCommerz</p>
+    </div>
+    <p><a href="{% url 'orders:list' %}">Back to Orders</a></p>
+</body>
+</html>

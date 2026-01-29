@@ -1,0 +1,802 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ laptop.name }} - ChipVault{% endblock %}
+
+{% block meta %}
+<meta name="description" content="{{ laptop.description|truncatechars:160 }}">
+<meta property="og:title" content="{{ laptop.name }}">
+<meta property="og:description" content="{{ laptop.description|truncatechars:160 }}">
+{% if laptop.image %}
+<meta property="og:image" content="{{ laptop.image.url }}">
+{% endif %}
+<meta property="og:url" content="{{ request.build_absolute_uri }}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'store:home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'store:laptop_list' %}">Laptops</a></li>
+            {% if laptop.category %}
+            <li class="breadcrumb-item"><a href="{% url 'store:category_detail' laptop.category.slug %}">{{ laptop.category.name }}</a></li>
+            {% endif %}
+            <li class="breadcrumb-item active" aria-current="page">{{ laptop.name|truncatechars:30 }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Product Images -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-3">
+                    <!-- Main Image -->
+                    <div class="text-center mb-3">
+                        <img id="mainImage" 
+                             src="{% if laptop.image %}{{ laptop.image.url }}{% else %}{% static 'images/no-image.jpg' %}{% endif %}" 
+                             alt="{{ laptop.name }}" 
+                             class="img-fluid" 
+                             style="max-height: 400px; object-fit: contain;">
+                    </div>
+                    
+                    <!-- Thumbnails -->
+                    {% if laptop.images.all %}
+                    <div class="d-flex flex-wrap gap-2">
+                        <div class="thumbnail active" onclick="changeImage(this)" data-image="{{ laptop.image.url }}">
+                            <img src="{{ laptop.image.url }}" alt="{{ laptop.name }}" class="img-thumbnail" style="width: 80px; height: 80px; object-fit: contain;">
+                        </div>
+                        {% for image in laptop.images.all %}
+                        <div class="thumbnail" onclick="changeImage(this)" data-image="{{ image.image.url }}">
+                            <img src="{{ image.image.url }}" alt="{{ laptop.name }}" class="img-thumbnail" style="width: 80px; height: 80px; object-fit: contain;">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Share Buttons -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title mb-3">Share this product:</h6>
+                    <div class="d-flex gap-2">
+                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" 
+                           target="_blank" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-facebook"></i> Facebook
+                        </a>
+                        <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ laptop.name }}" 
+                           target="_blank" class="btn btn-outline-info btn-sm">
+                            <i class="bi bi-twitter"></i> Twitter
+                        </a>
+                        <button onclick="copyToClipboard('{{ request.build_absolute_uri }}')" 
+                                class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-link"></i> Copy Link
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Details -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <!-- Product Title and Badges -->
+                    <h1 class="h2 fw-bold mb-2">{{ laptop.name }}</h1>
+                    
+                    <div class="d-flex align-items-center mb-3">
+                        {% if laptop.brand %}
+                        <span class="badge bg-primary me-2">{{ laptop.brand.name }}</span>
+                        {% endif %}
+                        {% if laptop.is_featured %}
+                        <span class="badge bg-danger me-2">Featured</span>
+                        {% endif %}
+                        {% if laptop.discount_price %}
+                        <span class="badge bg-success">Save {{ laptop.discount_percentage }}%</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Ratings -->
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="text-warning me-2">
+                            {% for i in "12345"|make_list %}
+                                {% if forloop.counter <= laptop.average_rating %}
+                                    <i class="bi bi-star-fill"></i>
+                                {% elif forloop.counter <= laptop.average_rating|add:"0.5" %}
+                                    <i class="bi bi-star-half"></i>
+                                {% else %}
+                                    <i class="bi bi-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span class="text-muted me-3">{{ laptop.average_rating|floatformat:1 }} ({{ laptop.review_count }} reviews)</span>
+                        <span class="text-success">
+                            <i class="bi bi-check-circle-fill"></i>
+                            {% if laptop.in_stock %}
+                            In Stock
+                            {% else %}
+                            <span class="text-danger">Out of Stock</span>
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="mb-4">
+                        {% if laptop.discount_price %}
+                        <div class="d-flex align-items-center">
+                            <h2 class="text-danger fw-bold me-3">${{ laptop.discount_price|floatformat:2 }}</h2>
+                            <del class="text-muted h4">${{ laptop.price|floatformat:2 }}</del>
+                            <span class="badge bg-success ms-2">Save ${{ laptop.price|floatformat:2|add:"-"|add:laptop.discount_price|floatformat:2 }}</span>
+                        </div>
+                        {% else %}
+                        <h2 class="text-primary fw-bold">${{ laptop.price|floatformat:2 }}</h2>
+                        {% endif %}
+                        
+                        {% if laptop.discount_price %}
+                        <div class="text-success small">
+                            <i class="bi bi-clock-history"></i> Limited time offer
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Key Specifications -->
+                    <div class="mb-4">
+                        <h5 class="mb-3">Key Specifications</h5>
+                        <div class="row">
+                            {% if laptop.processor %}
+                            <div class="col-md-6 mb-2">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-cpu text-primary me-2"></i>
+                                    <div>
+                                        <small class="text-muted">Processor</small>
+                                        <div class="fw-bold">{{ laptop.display_processor }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if laptop.ram %}
+                            <div class="col-md-6 mb-2">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-memory text-primary me-2"></i>
+                                    <div>
+                                        <small class="text-muted">RAM</small>
+                                        <div class="fw-bold">{{ laptop.display_ram }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if laptop.storage %}
+                            <div class="col-md-6 mb-2">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-hdd text-primary me-2"></i>
+                                    <div>
+                                        <small class="text-muted">Storage</small>
+                                        <div class="fw-bold">{{ laptop.display_storage }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if laptop.graphics %}
+                            <div class="col-md-6 mb-2">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-gpu-card text-primary me-2"></i>
+                                    <div>
+                                        <small class="text-muted">Graphics</small>
+                                        <div class="fw-bold">{{ laptop.graphics }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mb-4">
+                        <div class="row g-3">
+                            <!-- Quantity -->
+                            <div class="col-md-4">
+                                <label class="form-label">Quantity</label>
+                                <div class="input-group">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="updateQuantity(-1)">
+                                        <i class="bi bi-dash"></i>
+                                    </button>
+                                    <input type="number" id="quantity" class="form-control text-center" 
+                                           value="1" min="1" max="10">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="updateQuantity(1)">
+                                        <i class="bi bi-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="col-md-8">
+                                <div class="d-grid gap-2">
+                                    {% if laptop.in_stock %}
+                                    <!-- SIMPLE FORM FOR ADD TO CART -->
+                                    <form method="POST" action="{% url 'cart:add_to_cart' laptop.id %}" id="addToCartForm">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="quantity" id="quantityInput" value="1">
+                                        <button type="submit" class="btn btn-primary btn-lg">
+                                            <i class="bi bi-cart-plus"></i> Add to Cart
+                                        </button>
+                                    </form>
+                                    <!-- BUY NOW BUTTON (Goes directly to checkout) -->
+                                    <button class="btn btn-outline-primary btn-lg" onclick="buyNow('{{ laptop.id }}')">
+                                        <i class="bi bi-lightning-charge"></i> Buy Now
+                                    </button>
+                                    {% else %}
+                                    <button class="btn btn-secondary btn-lg" disabled>
+                                        <i class="bi bi-cart-x"></i> Out of Stock
+                                    </button>
+                                    <button class="btn btn-outline-secondary btn-lg" onclick="notifyWhenAvailable('{{ laptop.id }}')">
+                                        <i class="bi bi-bell"></i> Notify Me
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Wishlist Button -->
+                        <div class="mt-3">
+                            {% if request.user.is_authenticated %}
+                            <button id="wishlistBtn" class="btn btn-outline-danger" onclick="toggleWishlist('{{ laptop.id }}')">
+                                {% if in_wishlist %}
+                                <i class="bi bi-heart-fill"></i> Remove from Wishlist
+                                {% else %}
+                                <i class="bi bi-heart"></i> Add to Wishlist
+                                {% endif %}
+                            </button>
+                            {% else %}
+                            <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-outline-danger">
+                                <i class="bi bi-heart"></i> Add to Wishlist
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Delivery Info -->
+                    <div class="card border-0 bg-light mb-3">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="bi bi-truck text-primary me-2"></i>
+                                        <div>
+                                            <small class="text-muted">Free Shipping</small>
+                                            <div class="fw-bold">On orders over $50</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="bi bi-arrow-counterclockwise text-primary me-2"></i>
+                                        <div>
+                                            <small class="text-muted">30-Day Returns</small>
+                                            <div class="fw-bold">Easy return policy</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Tabs -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <ul class="nav nav-tabs" id="productTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="description-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#description" type="button">Description</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="specs-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#specs" type="button">Specifications</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#reviews" type="button">Reviews</button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content p-3" id="productTabContent">
+                        <!-- Description Tab -->
+                        <div class="tab-pane fade show active" id="description">
+                            <h4>Product Description</h4>
+                            <div class="product-description">
+                                {{ laptop.description|linebreaks }}
+                            </div>
+                            
+                            {% if laptop.features %}
+                            <h5 class="mt-4">Key Features</h5>
+                            <ul>
+                                {% for feature in laptop.features_list %}
+                                <li>{{ feature }}</li>
+                                {% endfor %}
+                            </ul>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Specifications Tab -->
+                        <div class="tab-pane fade" id="specs">
+                            <h4>Full Specifications</h4>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <tbody>
+                                        {% for spec in specifications %}
+                                        <tr>
+                                            <th style="width: 30%;">{{ spec.label }}</th>
+                                            <td>{{ spec.value }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                        
+                                        {% if laptop.weight %}
+                                        <tr>
+                                            <th>Weight</th>
+                                            <td>{{ laptop.weight }}</td>
+                                        </tr>
+                                        {% endif %}
+                                        
+                                        {% if laptop.color %}
+                                        <tr>
+                                            <th>Color</th>
+                                            <td>{{ laptop.color }}</td>
+                                        </tr>
+                                        {% endif %}
+                                        
+                                        {% if laptop.warranty %}
+                                        <tr>
+                                            <th>Warranty</th>
+                                            <td>{{ laptop.warranty }}</td>
+                                        </tr>
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Reviews Tab -->
+                        <div class="tab-pane fade" id="reviews">
+                            <h4>Customer Reviews</h4>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h1 class="display-4 text-warning">{{ laptop.average_rating|floatformat:1 }}</h1>
+                                            <div class="text-warning mb-2">
+                                                {% for i in "12345"|make_list %}
+                                                    {% if forloop.counter <= laptop.average_rating %}
+                                                        <i class="bi bi-star-fill"></i>
+                                                    {% elif forloop.counter <= laptop.average_rating|add:"0.5" %}
+                                                        <i class="bi bi-star-half"></i>
+                                                    {% else %}
+                                                        <i class="bi bi-star"></i>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </div>
+                                            <p class="text-muted">{{ laptop.review_count }} reviews</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Add Review Button -->
+                                    {% if request.user.is_authenticated %}
+                                    <button class="btn btn-primary w-100 mt-3" data-bs-toggle="modal" data-bs-target="#addReviewModal">
+                                        <i class="bi bi-pencil"></i> Write a Review
+                                    </button>
+                                    {% else %}
+                                    <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary w-100 mt-3">
+                                        <i class="bi bi-pencil"></i> Login to Review
+                                    </a>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-8">
+                                    <!-- Reviews will be loaded here -->
+                                    <div id="reviewsList">
+                                        <p class="text-center text-muted py-4">
+                                            <i class="bi bi-chat-dots display-6"></i><br>
+                                            No reviews yet. Be the first to review this product!
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    {% if related_laptops %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="mb-4">Related Products</h3>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+                {% for related_laptop in related_laptops %}
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ related_laptop.name|truncatechars:50 }}</h5>
+                            <p class="card-text">{{ related_laptop.brand.name }}</p>
+                            <p class="card-text">
+                                {% if related_laptop.discount_price %}
+                                <span class="text-danger">${{ related_laptop.discount_price|floatformat:2 }}</span>
+                                <small class="text-muted text-decoration-line-through">${{ related_laptop.price|floatformat:2 }}</small>
+                                {% else %}
+                                <span>${{ related_laptop.price|floatformat:2 }}</span>
+                                {% endif %}
+                            </p>
+                            <a href="{% url 'store:laptop_detail' related_laptop.id %}" class="btn btn-primary">View Details</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Add Review Modal -->
+<div class="modal fade" id="addReviewModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Write a Review</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="reviewForm">
+                    <div class="mb-3">
+                        <label class="form-label">Rating</label>
+                        <div class="rating-stars">
+                            {% for i in "12345"|make_list %}
+                            <i class="bi bi-star" data-rating="{{ forloop.counter }}" onclick="setRating(this)"></i>
+                            {% endfor %}
+                        </div>
+                        <input type="hidden" name="rating" id="rating" value="5">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Review Title</label>
+                        <input type="text" class="form-control" name="title" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Your Review</label>
+                        <textarea class="form-control" name="comment" rows="4" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Submit Review</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Get CSRF token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+const csrftoken = getCookie('csrftoken');
+
+// Image Gallery Functions
+function changeImage(element) {
+    const mainImage = document.getElementById('mainImage');
+    const imageUrl = element.getAttribute('data-image');
+    mainImage.src = imageUrl;
+    
+    // Update active thumbnail
+    document.querySelectorAll('.thumbnail').forEach(thumb => {
+        thumb.classList.remove('active');
+    });
+    element.classList.add('active');
+}
+
+// Quantity Functions
+function updateQuantity(change) {
+    const quantityInput = document.getElementById('quantity');
+    const hiddenQuantityInput = document.getElementById('quantityInput');
+    let quantity = parseInt(quantityInput.value) + change;
+    if (quantity < 1) quantity = 1;
+    if (quantity > 10) quantity = 10;
+    quantityInput.value = quantity;
+    hiddenQuantityInput.value = quantity;
+}
+
+// Update hidden quantity when visible quantity changes
+document.getElementById('quantity').addEventListener('change', function() {
+    const hiddenQuantityInput = document.getElementById('quantityInput');
+    let value = parseInt(this.value);
+    if (isNaN(value) || value < 1) value = 1;
+    if (value > 10) value = 10;
+    this.value = value;
+    hiddenQuantityInput.value = value;
+});
+
+// Cart Functions - AJAX Version
+function addToCartAjax(laptopId) {
+    const quantity = document.getElementById('quantity').value;
+    
+    // Show loading state
+    const addButton = document.querySelector('#addToCartForm button');
+    const originalText = addButton.innerHTML;
+    addButton.innerHTML = '<i class="bi bi-arrow-repeat bi-spin"></i> Adding...';
+    addButton.disabled = true;
+    
+    // Make AJAX request
+    fetch(`/cart/add/${laptopId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': csrftoken,
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: `quantity=${quantity}`
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            // Update cart count
+            const cartCount = document.querySelector('.cart-count');
+            if (cartCount) {
+                cartCount.textContent = data.cart_count || data.cart_items_count || 0;
+            }
+            
+            // Show success message
+            showToast('Success', data.message, 'success');
+            
+            // Reset button after 2 seconds
+            setTimeout(() => {
+                addButton.innerHTML = originalText;
+                addButton.disabled = false;
+            }, 2000);
+        } else {
+            showToast('Error', data.message, 'danger');
+            addButton.innerHTML = originalText;
+            addButton.disabled = false;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Error', 'Failed to add item to cart. Please try again.', 'danger');
+        addButton.innerHTML = originalText;
+        addButton.disabled = false;
+    });
+}
+
+// Buy Now function
+function buyNow(laptopId) {
+    const quantity = document.getElementById('quantity').value;
+    
+    // First add to cart via AJAX
+    fetch(`/cart/add/${laptopId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': csrftoken
+        },
+        body: `quantity=${quantity}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Redirect to cart page
+            window.location.href = '/cart/';
+        } else {
+            showToast('Error', data.message, 'danger');
+        }
+    })
+    .catch(error => {
+        showToast('Error', 'Something went wrong', 'danger');
+    });
+}
+
+// Update form to use AJAX
+document.getElementById('addToCartForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const laptopId = this.action.split('/').filter(Boolean).pop();
+    addToCartAjax(laptopId);
+    return false;
+});
+
+// Wishlist Functions
+function toggleWishlist(laptopId) {
+    const wishlistBtn = document.getElementById('wishlistBtn');
+    
+    fetch(`/store/add-to-wishlist/${laptopId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrftoken,
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            if (data.added) {
+                wishlistBtn.innerHTML = '<i class="bi bi-heart-fill"></i> Remove from Wishlist';
+                wishlistBtn.classList.add('active');
+            } else {
+                wishlistBtn.innerHTML = '<i class="bi bi-heart"></i> Add to Wishlist';
+                wishlistBtn.classList.remove('active');
+            }
+            showToast('Success', data.message, 'success');
+        } else {
+            showToast('Error', data.message, 'danger');
+        }
+    });
+}
+
+// Notify When Available
+function notifyWhenAvailable(laptopId) {
+    const email = prompt('Enter your email to be notified when this product is back in stock:');
+    if (email) {
+        fetch(`/api/notify-available/${laptopId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken
+            },
+            body: JSON.stringify({ email: email })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Success', 'You will be notified when this product is available!', 'success');
+            }
+        });
+    }
+}
+
+// Review Functions
+function setRating(star) {
+    const rating = star.getAttribute('data-rating');
+    document.getElementById('rating').value = rating;
+    
+    const stars = document.querySelectorAll('.rating-stars i');
+    stars.forEach((s, index) => {
+        if (index < rating) {
+            s.classList.remove('bi-star');
+            s.classList.add('bi-star-fill', 'text-warning');
+        } else {
+            s.classList.remove('bi-star-fill', 'text-warning');
+            s.classList.add('bi-star');
+        }
+    });
+}
+
+// Share Functions
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        showToast('Success', 'Link copied to clipboard!', 'success');
+    });
+}
+
+// Toast Notification
+function showToast(title, message, type) {
+    const toastContainer = document.querySelector('.toast-container');
+    
+    const toast = document.createElement('div');
+    toast.className = `toast align-items-center text-bg-${type} border-0`;
+    toast.setAttribute('role', 'alert');
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                <strong>${title}:</strong> ${message}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    
+    toastContainer.appendChild(toast);
+    
+    // Initialize Bootstrap toast
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+    
+    // Remove toast after it hides
+    toast.addEventListener('hidden.bs.toast', function() {
+        this.remove();
+    });
+}
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    // Sync quantity inputs
+    const visibleQuantity = document.getElementById('quantity');
+    const hiddenQuantity = document.getElementById('quantityInput');
+    
+    if (visibleQuantity && hiddenQuantity) {
+        visibleQuantity.addEventListener('input', function() {
+            hiddenQuantity.value = this.value;
+        });
+    }
+    
+    // Check if user is logged in for cart updates
+    const isAuthenticated = "{{ request.user.is_authenticated }}" === "True";
+    if (isAuthenticated) {
+        // Update cart count on page load
+        fetch('/cart/count/')
+            .then(response => response.json())
+            .then(data => {
+                const cartCount = document.querySelector('.cart-count');
+                if (cartCount && data.count !== undefined) {
+                    cartCount.textContent = data.count;
+                }
+            });
+    }
+});
+</script>
+
+<style>
+.thumbnail {
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+    border: 2px solid transparent;
+}
+.thumbnail:hover, .thumbnail.active {
+    opacity: 1;
+    border-color: #0d6efd !important;
+}
+.rating-stars i {
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #ddd;
+    transition: color 0.3s;
+}
+.rating-stars i:hover,
+.rating-stars i:hover ~ i {
+    color: #ffc107;
+}
+.product-description img {
+    max-width: 100%;
+    height: auto;
+}
+.toast {
+    min-width: 300px;
+    margin-bottom: 10px;
+}
+.bi-spin {
+    animation: spin 1s linear infinite;
+}
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>
+{% endblock %}

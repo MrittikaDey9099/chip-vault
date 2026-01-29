@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Chip Vault - Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #64748b;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --card-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --sidebar-width: 240px;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: #f1f5f9;
+            color: var(--dark);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--dark);
+            color: white;
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #334155;
+        }
+
+        .logo i {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .nav-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background-color: #334155;
+            color: white;
+        }
+
+        .nav-links a i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .user-info {
+            margin-top: auto;
+            padding-top: 1rem;
+            border-top: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .user-details h4 {
+            font-size: 0.9rem;
+        }
+
+        .user-details p {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            color: var(--dark);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+
+        /* PERMISSION BANNER */
+        .permission-banner {
+            background-color: #fef3c7;
+            border: 1px solid #fbbf24;
+            color: #92400e;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .permission-banner i {
+            font-size: 1.5rem;
+        }
+
+        /* DASHBOARD GRID */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card h3 i {
+            color: var(--primary);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .stat-change {
+            font-size: 0.9rem;
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .positive {
+            background-color: #d1fae5;
+            color: var(--success);
+        }
+
+        .negative {
+            background-color: #fee2e2;
+            color: var(--danger);
+        }
+
+        /* RECENT ACTIONS */
+        .recent-actions {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .recent-actions h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-list {
+            list-style: none;
+        }
+
+        .action-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .action-item:last-child {
+            border-bottom: none;
+        }
+
+        .action-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .action-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e0f2fe;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-details h4 {
+            font-size: 1rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .action-details p {
+            font-size: 0.85rem;
+            color: var(--secondary);
+        }
+
+        .action-time {
+            color: var(--secondary);
+            font-size: 0.85rem;
+        }
+
+        .action-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .action-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* FOOTER */
+        .footer {
+            margin-top: 3rem;
+            text-align: center;
+            color: var(--secondary);
+            font-size: 0.9rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #cbd5e1;
+        }
+
+        /* PERMISSION MODE */
+        .no-permission .dashboard-grid,
+        .no-permission .recent-actions {
+            filter: blur(4px);
+            pointer-events: none;
+            user-select: none;
+            opacity: 0.6;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 70px;
+                padding: 1rem 0.5rem;
+            }
+
+            .logo span,
+            .nav-links a span,
+            .user-details {
+                display: none;
+            }
+
+            .logo {
+                justify-content: center;
+                padding-bottom: 1rem;
+            }
+
+            .nav-links a {
+                justify-content: center;
+                padding: 0.75rem;
+            }
+
+            .user-info {
+                justify-content: center;
+            }
+
+            .main-content {
+                margin-left: 70px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body class="no-permission">
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+        <div class="logo">
+            <i class="fas fa-microchip"></i>
+            <span>The Chip Vault</span>
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="#" class="active"><i class="fas fa-th-large"></i> <span>Dashboard</span></a></li>
+            <li><a href="#"><i class="fas fa-boxes"></i> <span>Inventory</span></a></li>
+            <li><a href="#"><i class="fas fa-shopping-cart"></i> <span>Orders</span></a></li>
+            <li><a href="#"><i class="fas fa-users"></i> <span>Users</span></a></li>
+            <li><a href="#"><i class="fas fa-chart-bar"></i> <span>Analytics</span></a></li>
+            <li><a href="#"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+        </ul>
+
+        <div class="user-info">
+            <div class="user-avatar">MD</div>
+            <div class="user-details">
+                <h4>Mrittika Dev</h4>
+                <p>Viewer Access</p>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <div class="header">
+            <h1>Admin Dashboard</h1>
+            <div class="header-actions">
+                <button class="btn btn-secondary" id="refreshBtn">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+                <button class="btn btn-primary" id="togglePermissionBtn">
+                    <i class="fas fa-user-shield"></i> Toggle Admin Mode
+                </button>
+            </div>
+        </div>
+
+        <!-- PERMISSION BANNER -->
+        <div class="permission-banner">
+            <i class="fas fa-exclamation-triangle"></i>
+            <div>
+                <strong>Permission Restricted</strong>
+                <p>You don't have permission to view or edit anything. Contact an administrator to request access.</p>
+            </div>
+        </div>
+
+        <!-- DASHBOARD CARDS -->
+        <div class="dashboard-grid">
+            <div class="card">
+                <h3><i class="fas fa-microchip"></i> Total Chips</h3>
+                <div class="stats">
+                    <div class="stat-number">1,247</div>
+                    <div class="stat-change positive">+12%</div>
+                </div>
+                <p>Last updated: Today, 10:42 AM</p>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-shopping-cart"></i> Pending Orders</h3>
+                <div class="stats">
+                    <div class="stat-number">18</div>
+                    <div class="stat-change negative">-3%</div>
+                </div>
+                <p>Requires attention</p>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-dollar-sign"></i> Revenue</h3>
+                <div class="stats">
+                    <div class="stat-number">$42.8K</div>
+                    <div class="stat-change positive">+24%</div>
+                </div>
+                <p>This month</p>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-users"></i> Active Users</h3>
+                <div class="stats">
+                    <div class="stat-number">326</div>
+                    <div class="stat-change positive">+8%</div>
+                </div>
+                <p>Currently online: 42</p>
+            </div>
+        </div>
+
+        <!-- RECENT ACTIONS -->
+        <div class="recent-actions">
+            <h3><i class="fas fa-history"></i> Recent Actions</h3>
+            <ul class="action-list">
+                <li class="action-item">
+                    <div class="action-info">
+                        <div class="action-icon">
+                            <i class="fas fa-user-edit"></i>
+                        </div>
+                        <div class="action-details">
+                            <h4>Profile Updated</h4>
+                            <p>You updated your account information</p>
+                        </div>
+                    </div>
+                    <div class="action-time">10:30 AM</div>
+                </li>
+                <li class="action-item">
+                    <div class="action-info">
+                        <div class="action-icon">
+                            <i class="fas fa-external-link-alt"></i>
+                        </div>
+                        <div class="action-details">
+                            <h4>External Link Accessed</h4>
+                            <p class="action-link">
+                                <a href="https://www.mrittika.dev" target="_blank">
+                                    <i class="fas fa-external-link-alt"></i> Mrittika_dev
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="action-time">Yesterday</div>
+                </li>
+                <li class="action-item">
+                    <div class="action-info">
+                        <div class="action-icon">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <div class="action-details">
+                            <h4>Dashboard Viewed</h4>
+                            <p>You accessed the admin dashboard</p>
+                        </div>
+                    </div>
+                    <div class="action-time">Dec 12, 2023</div>
+                </li>
+                <li class="action-item">
+                    <div class="action-info">
+                        <div class="action-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <div class="action-details">
+                            <h4>Permission Changed</h4>
+                            <p>Your access level was set to "Viewer"</p>
+                        </div>
+                    </div>
+                    <div class="action-time">Nov 28, 2023</div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <p>The Chip Vault Admin Dashboard &copy; 2023 | Version 2.1.4</p>
+            <p><i class="fas fa-shield-alt"></i> Secure Access Only</p>
+        </div>
+    </main>
+
+    <script>
+        // Toggle between permission modes
+        const togglePermissionBtn = document.getElementById('togglePermissionBtn');
+        const body = document.body;
+        const permissionBanner = document.querySelector('.permission-banner');
+        
+        togglePermissionBtn.addEventListener('click', function() {
+            if (body.classList.contains('no-permission')) {
+                body.classList.remove('no-permission');
+                permissionBanner.innerHTML = `
+                    <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                    <div>
+                        <strong>Full Admin Access Granted</strong>
+                        <p>You now have permission to view and edit all dashboard content.</p>
+                    </div>
+                `;
+                permissionBanner.style.backgroundColor = '#d1fae5';
+                permissionBanner.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--success');
+                permissionBanner.style.color = '#065f46';
+                togglePermissionBtn.innerHTML = '<i class="fas fa-user-lock"></i> Toggle Viewer Mode';
+                togglePermissionBtn.classList.remove('btn-primary');
+                togglePermissionBtn.classList.add('btn-secondary');
+            } else {
+                body.classList.add('no-permission');
+                permissionBanner.innerHTML = `
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        <strong>Permission Restricted</strong>
+                        <p>You don't have permission to view or edit anything. Contact an administrator to request access.</p>
+                    </div>
+                `;
+                permissionBanner.style.backgroundColor = '#fef3c7';
+                permissionBanner.style.borderColor = '#fbbf24';
+                permissionBanner.style.color = '#92400e';
+                togglePermissionBtn.innerHTML = '<i class="fas fa-user-shield"></i> Toggle Admin Mode';
+                togglePermissionBtn.classList.remove('btn-secondary');
+                togglePermissionBtn.classList.add('btn-primary');
+            }
+        });
+
+        // Refresh button functionality
+        document.getElementById('refreshBtn').addEventListener('click', function() {
+            const btn = this;
+            const originalHTML = btn.innerHTML;
+            
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+                
+                // Show a temporary alert
+                const alert = document.createElement('div');
+                alert.innerHTML = '<i class="fas fa-check-circle"></i> Dashboard refreshed!';
+                alert.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: var(--success);
+                    color: white;
+                    padding: 1rem 1.5rem;
+                    border-radius: 8px;
+                    box-shadow: var(--card-shadow);
+                    z-index: 1000;
+                    display: flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                `;
+                document.body.appendChild(alert);
+                
+                setTimeout(() => {
+                    document.body.removeChild(alert);
+                }, 3000);
+            }, 1000);
+        });
+
+        // Simulate loading
+        window.addEventListener('load', function() {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s';
+            
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+    </script>
+</body>
+</html>

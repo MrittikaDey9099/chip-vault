@@ -1,0 +1,759 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Premium Laptops & Computing Solutions - The Chip Vault{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Section */
+    .hero-section {
+        background: linear-gradient(135deg, #0a0a18 0%, #1e1b4b 100%);
+        padding: 80px 0;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.1) 0%, transparent 50%);
+    }
+    
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        background: linear-gradient(45deg, #ffffff, #c4b5fd);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1.2;
+        margin-bottom: 1.5rem;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.25rem;
+        color: #94a3b8;
+        margin-bottom: 2rem;
+        max-width: 600px;
+    }
+    
+    /* Stats Cards */
+    .stat-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 2rem;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(139, 92, 246, 0.3);
+        transform: translateY(-5px);
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: linear-gradient(45deg, #8b5cf6, #c4b5fd);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1;
+    }
+    
+    /* Product Cards */
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-top: 3rem;
+    }
+    
+    .product-card {
+        background: linear-gradient(145deg, #1a202c, #2d3748);
+        border: 1px solid #2d3748;
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+    
+    .product-card:hover {
+        transform: translateY(-10px);
+        border-color: #8b5cf6;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    
+    .product-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #8b5cf6, #c4b5fd);
+    }
+    
+    .product-image {
+        height: 200px;
+        background: linear-gradient(135deg, #0a0a18, #1e1b4b);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+    
+    .product-image img {
+        max-height: 100%;
+        max-width: 100%;
+        object-fit: contain;
+        transition: transform 0.5s ease;
+    }
+    
+    .product-card:hover .product-image img {
+        transform: scale(1.05);
+    }
+    
+    .product-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: linear-gradient(45deg, #ef4444, #f87171);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+    
+    /* Category Cards */
+    .category-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .category-card {
+        background: linear-gradient(145deg, #1a202c, #2d3748);
+        border: 1px solid #2d3748;
+        border-radius: 16px;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .category-card:hover {
+        transform: translateY(-5px);
+        border-color: #8b5cf6;
+    }
+    
+    .category-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #8b5cf6, #c4b5fd);
+    }
+    
+    .category-icon {
+        width: 80px;
+        height: 80px;
+        background: rgba(139, 92, 246, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 2rem;
+        color: #8b5cf6;
+    }
+    
+    /* Featured Section */
+    .featured-section {
+        background: linear-gradient(135deg, rgba(10, 10, 24, 0.8) 0%, rgba(30, 27, 75, 0.8) 100%);
+        border-radius: 20px;
+        padding: 4rem;
+        margin: 4rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .featured-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at 30% 30%, rgba(139, 92, 246, 0.1) 0%, transparent 70%);
+    }
+    
+    /* Trust Badges */
+    .trust-badges {
+        display: flex;
+        justify-content: center;
+        gap: 3rem;
+        flex-wrap: wrap;
+        margin-top: 4rem;
+    }
+    
+    .trust-badge {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        opacity: 0.8;
+        transition: opacity 0.3s ease;
+    }
+    
+    .trust-badge:hover {
+        opacity: 1;
+    }
+    
+    /* CTA Section */
+    .cta-section {
+        background: linear-gradient(135deg, #0a0a18 0%, #1e1b4b 100%);
+        border-radius: 20px;
+        padding: 4rem;
+        text-align: center;
+        margin: 4rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 50%);
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        
+        .product-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .category-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .featured-section,
+        .cta-section {
+            padding: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="hero-title">
+                    Premium Computing Solutions for the Modern Era
+                </h1>
+                <p class="hero-subtitle">
+                    Discover our curated collection of high-performance laptops, workstations, 
+                    and computing accessories designed for professionals, creators, and gamers.
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'store:laptop_list' %}" class="btn btn-lg" 
+                       style="background: linear-gradient(45deg, #8b5cf6, #c4b5fd); color: white; padding: 12px 32px;">
+                        <i class="fas fa-shopping-bag me-2"></i> Shop Now
+                    </a>
+                    <a href="#featured" class="btn btn-lg btn-outline-light" style="padding: 12px 32px;">
+                        <i class="fas fa-star me-2"></i> View Featured
+                    </a>
+                </div>
+                
+                <!-- Stats -->
+                <div class="row mt-5">
+                    <div class="col-md-4 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number">500+</div>
+                            <div class="text-muted">Premium Products</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number">98%</div>
+                            <div class="text-muted">Customer Satisfaction</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number">24/7</div>
+                            <div class="text-muted">Expert Support</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="position-relative">
+                    <div class="product-image" style="height: 400px; border-radius: 20px;">
+                        <img src="{% static 'images/hero-laptop.png' %}" alt="Premium Laptop" 
+                             onerror="this.src='https://via.placeholder.com/600x400/1a202c/8b5cf6?text=Premium+Laptop'">
+                    </div>
+                    <div class="position-absolute bottom-0 start-0 translate-middle-y">
+                        <div class="product-badge">NEW ARRIVAL</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Categories -->
+<section class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="h1 fw-bold mb-3" style="color: #c4b5fd;">
+            Shop by Category
+        </h2>
+        <p class="text-muted lead">Find the perfect device for your needs</p>
+    </div>
+    
+    <div class="category-grid">
+        <a href="{% url 'store:laptop_list' %}?category=gaming" class="text-decoration-none">
+            <div class="category-card">
+                <div class="category-icon">
+                    <i class="fas fa-gamepad"></i>
+                </div>
+                <h4 class="text-light mb-2">Gaming Laptops</h4>
+                <p class="text-muted mb-0">High-performance machines for immersive gaming</p>
+                <div class="mt-3">
+                    <span class="badge bg-dark">View 45 Products</span>
+                </div>
+            </div>
+        </a>
+        
+        <a href="{% url 'store:laptop_list' %}?category=business" class="text-decoration-none">
+            <div class="category-card">
+                <div class="category-icon">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <h4 class="text-light mb-2">Business Laptops</h4>
+                <p class="text-muted mb-0">Professional devices for productivity</p>
+                <div class="mt-3">
+                    <span class="badge bg-dark">View 32 Products</span>
+                </div>
+            </div>
+        </a>
+        
+        <a href="{% url 'store:laptop_list' %}?category=ultrabook" class="text-decoration-none">
+            <div class="category-card">
+                <div class="category-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h4 class="text-light mb-2">Ultrabooks</h4>
+                <p class="text-muted mb-0">Slim, lightweight, and powerful</p>
+                <div class="mt-3">
+                    <span class="badge bg-dark">View 28 Products</span>
+                </div>
+            </div>
+        </a>
+        
+        <a href="{% url 'store:laptop_list' %}?category=workstation" class="text-decoration-none">
+            <div class="category-card">
+                <div class="category-icon">
+                    <i class="fas fa-desktop"></i>
+                </div>
+                <h4 class="text-light mb-2">Workstations</h4>
+                <p class="text-muted mb-0">Powerful machines for creators</p>
+                <div class="mt-3">
+                    <span class="badge bg-dark">View 18 Products</span>
+                </div>
+            </div>
+        </a>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section id="featured" class="featured-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="h1 fw-bold mb-3" style="color: #c4b5fd;">
+                <i class="fas fa-crown me-2"></i>Featured Products
+            </h2>
+            <p class="text-muted lead">Curated selection of our best-selling laptops</p>
+        </div>
+        
+        {% if featured_laptops %}
+        <div class="product-grid">
+            {% for laptop in featured_laptops|slice:":6" %}
+            <div class="product-card">
+                {% if laptop.discount_price %}
+                <div class="product-badge">SAVE {{ laptop.discount_percentage }}%</div>
+                {% endif %}
+                
+                <div class="product-image">
+                    {% if laptop.image %}
+                    <img src="{{ laptop.image.url }}" alt="{{ laptop.name }}">
+                    {% else %}
+                    <i class="fas fa-laptop fa-4x" style="color: #4b5563;"></i>
+                    {% endif %}
+                </div>
+                
+                <div class="p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="text-muted small">{{ laptop.brand.name|default:"Brand" }}</span>
+                            <h5 class="text-light mb-1">{{ laptop.name|truncatechars:40 }}</h5>
+                        </div>
+                        {% if laptop.in_stock %}
+                        <span class="badge bg-success bg-opacity-25 text-success">In Stock</span>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Specifications -->
+                    <div class="row g-2 mb-3">
+                        {% if laptop.processor %}
+                        <div class="col-6">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-microchip text-primary me-2"></i>
+                                <small class="text-muted">{{ laptop.processor|truncatechars:15 }}</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if laptop.ram %}
+                        <div class="col-6">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-memory text-primary me-2"></i>
+                                <small class="text-muted">{{ laptop.ram }}</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Price & Rating -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            {% if laptop.discount_price %}
+                            <div class="d-flex align-items-center">
+                                <span class="h4 fw-bold text-light">${{ laptop.discount_price }}</span>
+                                <span class="text-muted ms-2" style="text-decoration: line-through;">${{ laptop.price }}</span>
+                            </div>
+                            {% else %}
+                            <span class="h4 fw-bold text-light">${{ laptop.price }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="text-warning">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'store:laptop_detail' laptop.id %}" 
+                           class="btn btn-outline-light">
+                            <i class="fas fa-eye me-2"></i> View Details
+                        </a>
+                        {% if laptop.in_stock %}
+                        <button class="btn" 
+                                style="background: linear-gradient(45deg, #8b5cf6, #c4b5fd); color: white;"
+                                onclick="addToCart('{{ laptop.id }}')">
+                            <i class="fas fa-cart-plus me-2"></i> Add to Cart
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-5">
+            <a href="{% url 'store:laptop_list' %}" class="btn btn-lg btn-outline-light">
+                <i class="fas fa-arrow-right me-2"></i> View All Products
+            </a>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-laptop fa-4x mb-3" style="color: #4b5563;"></i>
+            <h4 class="text-light mb-3">No Featured Products Available</h4>
+            <p class="text-muted">Add some featured products from the admin panel.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Hot Deals -->
+<section class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="h1 fw-bold mb-3" style="color: #c4b5fd;">
+            <i class="fas fa-fire me-2" style="color: #ef4444;"></i>Hot Deals
+        </h2>
+        <p class="text-muted lead">Limited time offers on premium laptops</p>
+    </div>
+    
+    <div class="row g-4">
+        {% for laptop in special_offers|slice:":3" %}
+        <div class="col-md-4">
+            <div class="product-card h-100">
+                <div class="product-badge" style="background: linear-gradient(45deg, #ef4444, #f87171);">
+                    LIMITED OFFER
+                </div>
+                
+                <div class="product-image">
+                    {% if laptop.image %}
+                    <img src="{{ laptop.image.url }}" alt="{{ laptop.name }}">
+                    {% else %}
+                    <i class="fas fa-laptop fa-4x" style="color: #4b5563;"></i>
+                    {% endif %}
+                </div>
+                
+                <div class="p-4">
+                    <h5 class="text-light mb-3">{{ laptop.name|truncatechars:40 }}</h5>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <span class="h3 fw-bold text-danger">${{ laptop.discount_price|default:laptop.price }}</span>
+                            {% if laptop.discount_price %}
+                            <span class="text-muted ms-2" style="text-decoration: line-through;">${{ laptop.price }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="text-warning">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Countdown Timer -->
+                    <div class="mb-4">
+                        <small class="text-muted d-block mb-2">Offer ends in:</small>
+                        <div class="d-flex gap-2">
+                            <div class="text-center">
+                                <div class="bg-dark rounded p-2">
+                                    <div class="h5 mb-0 text-light">24</div>
+                                    <small class="text-muted">HRS</small>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <div class="bg-dark rounded p-2">
+                                    <div class="h5 mb-0 text-light">59</div>
+                                    <small class="text-muted">MIN</small>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <div class="bg-dark rounded p-2">
+                                    <div class="h5 mb-0 text-light">59</div>
+                                    <small class="text-muted">SEC</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <a href="{% url 'store:laptop_detail' laptop.id %}" class="btn btn-danger w-100">
+                        <i class="fas fa-bolt me-2"></i> Grab Deal Now
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-tag fa-4x mb-3" style="color: #4b5563;"></i>
+                <h4 class="text-light mb-3">No Special Offers</h4>
+                <p class="text-muted">Check back later for amazing deals.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Trust Badges -->
+<section class="container py-5">
+    <div class="text-center mb-5">
+        <h3 class="h4 text-light mb-3">Trusted by Professionals Worldwide</h3>
+    </div>
+    
+    <div class="trust-badges">
+        <div class="trust-badge">
+            <i class="fas fa-shield-alt fa-3x" style="color: #10b981;"></i>
+            <span class="text-muted">2-Year Warranty</span>
+        </div>
+        <div class="trust-badge">
+            <i class="fas fa-shipping-fast fa-3x" style="color: #3b82f6;"></i>
+            <span class="text-muted">Free Shipping</span>
+        </div>
+        <div class="trust-badge">
+            <i class="fas fa-undo-alt fa-3x" style="color: #8b5cf6;"></i>
+            <span class="text-muted">30-Day Returns</span>
+        </div>
+        <div class="trust-badge">
+            <i class="fas fa-headset fa-3x" style="color: #f59e0b;"></i>
+            <span class="text-muted">24/7 Support</span>
+        </div>
+        <div class="trust-badge">
+            <i class="fas fa-lock fa-3x" style="color: #ef4444;"></i>
+            <span class="text-muted">Secure Payment</span>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h2 class="h1 fw-bold mb-4" style="color: #c4b5fd;">
+                    Ready to Elevate Your Computing Experience?
+                </h2>
+                <p class="text-muted lead mb-5">
+                    Join thousands of satisfied customers who trust The Chip Vault for their 
+                    premium computing needs. Experience the difference today.
+                </p>
+                <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
+                    <a href="{% url 'store:laptop_list' %}" class="btn btn-lg btn-light">
+                        <i class="fas fa-shopping-cart me-2"></i> Start Shopping
+                    </a>
+                    <a href="{% url 'store:deals' %}" class="btn btn-lg" 
+                       style="background: linear-gradient(45deg, #ef4444, #f87171); color: white;">
+                        <i class="fas fa-fire me-2"></i> View Hot Deals
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add to cart function
+    function addToCart(laptopId) {
+        // Show loading state
+        const buttons = document.querySelectorAll(`[onclick="addToCart(${laptopId})"]`);
+        buttons.forEach(button => {
+            const originalHTML = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Adding...';
+            button.disabled = true;
+            
+            // Simulate API call
+            setTimeout(() => {
+                button.innerHTML = '<i class="fas fa-check me-2"></i> Added!';
+                
+                // Show notification
+                showNotification('Product added to cart successfully!', 'success');
+                
+                // Reset button after 2 seconds
+                setTimeout(() => {
+                    button.innerHTML = originalHTML;
+                    button.disabled = false;
+                }, 2000);
+            }, 1000);
+        });
+    }
+    
+    // Notification function
+    function showNotification(message, type) {
+        const alert = document.createElement('div');
+        alert.className = `alert alert-${type} position-fixed top-3 end-3`;
+        alert.style.zIndex = '9999';
+        alert.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close btn-close-white ms-3" onclick="this.parentElement.parentElement.remove()"></button>
+            </div>
+        `;
+        document.body.appendChild(alert);
+        
+        // Auto remove after 3 seconds
+        setTimeout(() => {
+            if (alert.parentElement) {
+                alert.remove();
+            }
+        }, 3000);
+    }
+    
+    // Countdown timer for deals
+    function updateCountdown() {
+        const now = new Date();
+        const endOfDay = new Date();
+        endOfDay.setHours(23, 59, 59, 999);
+        
+        const diff = endOfDay - now;
+        
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        
+        // Update all countdown timers
+        document.querySelectorAll('.countdown-timer').forEach(timer => {
+            timer.innerHTML = `
+                <div class="text-center">
+                    <div class="bg-dark rounded p-2">
+                        <div class="h5 mb-0 text-light">${hours.toString().padStart(2, '0')}</div>
+                        <small class="text-muted">HRS</small>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <div class="bg-dark rounded p-2">
+                        <div class="h5 mb-0 text-light">${minutes.toString().padStart(2, '0')}</div>
+                        <small class="text-muted">MIN</small>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <div class="bg-dark rounded p-2">
+                        <div class="h5 mb-0 text-light">${seconds.toString().padStart(2, '0')}</div>
+                        <small class="text-muted">SEC</small>
+                    </div>
+                </div>
+            `;
+        });
+    }
+    
+    // Start countdown timer
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+    
+    // Initialize animations on scroll
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate__animated', 'animate__fadeInUp');
+                }
+            });
+        }, observerOptions);
+        
+        // Observe cards
+        document.querySelectorAll('.product-card, .category-card, .stat-card').forEach(card => {
+            observer.observe(card);
+        });
+    });
+</script>
+{% endblock %}

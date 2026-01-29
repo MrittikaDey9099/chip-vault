@@ -1,0 +1,28 @@
+<svg width="200" height="60" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#8B5CF6" />
+            <stop offset="100%" stop-color="#C4B5FD" />
+        </linearGradient>
+    </defs>
+    
+    <!-- Background chip shape -->
+    <rect x="10" y="10" width="40" height="40" rx="8" fill="#1E1B4B" stroke="url(#gradient)" stroke-width="2"/>
+    
+    <!-- Chip circuits -->
+    <line x1="20" y1="20" x2="40" y2="20" stroke="url(#gradient)" stroke-width="2"/>
+    <line x1="20" y1="30" x2="40" y2="30" stroke="url(#gradient)" stroke-width="2"/>
+    <line x1="20" y1="40" x2="40" y2="40" stroke="url(#gradient)" stroke-width="2"/>
+    
+    <!-- Vault shape -->
+    <rect x="70" y="15" width="40" height="30" rx="5" fill="none" stroke="url(#gradient)" stroke-width="2"/>
+    <circle cx="90" cy="25" r="3" fill="url(#gradient)"/>
+    
+    <!-- Text -->
+    <text x="120" y="35" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="url(#gradient)">
+        The Chip Vault
+    </text>
+    <text x="120" y="50" font-family="Arial, sans-serif" font-size="12" fill="#C4B5FD">
+        Premium Computing Solutions
+    </text>
+</svg>

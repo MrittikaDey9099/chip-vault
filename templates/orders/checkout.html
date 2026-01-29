@@ -1,0 +1,354 @@
+<!-- templates/orders/checkout.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout - The Chip Vault{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Checkout</h1>
+    
+    {% if messages %}
+    <div class="mb-4">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Order Items -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Order Items</h5>
+                    {% if cart_items %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in cart_items %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if item.laptop.image %}
+                                                <img src="{{ item.laptop.image.url }}" 
+                                                     alt="{{ item.laptop.name }}" 
+                                                     class="img-thumbnail me-3" 
+                                                     style="width: 60px; height: 60px; object-fit: cover;">
+                                            {% else %}
+                                                <img src="{% static 'images/default-laptop.jpg' %}" 
+                                                     alt="Default Laptop" 
+                                                     class="img-thumbnail me-3" 
+                                                     style="width: 60px; height: 60px; object-fit: cover;">
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-0">{{ item.laptop.name }}</h6>
+                                                <small class="text-muted">{{ item.laptop.brand.name }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>${{ item.price|floatformat:2 }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>${{ item.total|floatformat:2 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        No items in cart. Please add items to your cart first.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Checkout Form -->
+            {% if cart_items %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Shipping Information</h5>
+                    <form method="post" action="{% url 'orders:create' %}">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="first_name" class="form-label">First Name</label>
+                                <input type="text" class="form-control" id="first_name" name="first_name" 
+                                       value="{{ request.user.first_name|default:'' }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="last_name" class="form-label">Last Name</label>
+                                <input type="text" class="form-control" id="last_name" name="last_name" 
+                                       value="{{ request.user.last_name|default:'' }}" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   value="{{ request.user.email }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="address" class="form-label">Shipping Address</label>
+                            <textarea class="form-control" id="address" name="address" rows="3" required placeholder="123 Main St, Apt 4B"></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="city" class="form-label">City</label>
+                                <input type="text" class="form-control" id="city" name="city" required placeholder="New York">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="state" class="form-label">State</label>
+                                <input type="text" class="form-control" id="state" name="state" required placeholder="NY">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="zip_code" class="form-label">ZIP Code</label>
+                                <input type="text" class="form-control" id="zip_code" name="zip_code" required placeholder="10001">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" required placeholder="(123) 456-7890">
+                        </div>
+                        
+                        <!-- Payment Information -->
+                        <div class="card shadow-sm mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title mb-3">Payment Information</h5>
+                                
+                                <div class="mb-3">
+                                    <label for="payment_method" class="form-label">Payment Method</label>
+                                    <select class="form-select" id="payment_method" name="payment_method" required>
+                                        <option value="">Select payment method</option>
+                                        <option value="credit_card" selected>Credit Card</option>
+                                        <option value="debit_card">Debit Card</option>
+                                        <option value="paypal">PayPal</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Card Number</label>
+                                    <input type="text" class="form-control" name="card_number" placeholder="1234 5678 9012 3456" required>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Expiration Date</label>
+                                        <input type="text" class="form-control" name="expiry_date" placeholder="MM/YY" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">CVV</label>
+                                        <input type="text" class="form-control" name="cvv" placeholder="123" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Name on Card</label>
+                                    <input type="text" class="form-control" name="card_name" value="{{ request.user.get_full_name|default:request.user.username }}" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the <a href="#" class="text-decoration-none">Terms & Conditions</a>
+                            </label>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-lock me-2"></i> Place Order & Pay ${{ grand_total|floatformat:2 }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Order Summary -->
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Order Summary</h5>
+                    
+                    {% if cart_items %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal ({{ cart_count }} items)</span>
+                        <strong>${{ cart_total|floatformat:2 }}</strong>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Shipping</span>
+                        <span>
+                            {% if shipping == 0 %}
+                                <span class="text-success">FREE</span>
+                            {% else %}
+                                ${{ shipping|floatformat:2 }}
+                            {% endif %}
+                        </span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tax (10%)</span>
+                        <strong>${{ tax|floatformat:2 }}</strong>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between mb-4">
+                        <h5>Total</h5>
+                        <h4 class="text-primary">${{ grand_total|floatformat:2 }}</h4>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <p class="mb-0">Your cart is empty. Add items to proceed.</p>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Return to cart link -->
+                    <a href="/cart/" class="btn btn-outline-secondary w-100 mb-2">
+                        <i class="fas fa-arrow-left me-2"></i> Back to Cart
+                    </a>
+                    
+                    <!-- Continue shopping -->
+                    <a href="/" class="btn btn-outline-primary w-100 mb-3">
+                        <i class="fas fa-shopping-cart me-2"></i> Continue Shopping
+                    </a>
+                    
+                    <!-- Security info -->
+                    <div class="mt-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-shield-alt text-success me-2"></i>
+                            <small>Secure SSL Encryption</small>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-lock text-success me-2"></i>
+                            <small>Your payment information is secure</small>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-undo text-success me-2"></i>
+                            <small>30-day return policy</small>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-headset text-success me-2"></i>
+                            <small>24/7 customer support</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form validation
+    const form = document.querySelector('form');
+    const terms = document.getElementById('terms');
+    
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            if (!terms.checked) {
+                e.preventDefault();
+                alert('Please agree to the Terms & Conditions');
+                terms.focus();
+                return false;
+            }
+            
+            // Validate card number (basic validation)
+            const cardNumber = document.querySelector('input[name="card_number"]').value;
+            const cleanCardNumber = cardNumber.replace(/\s/g, '');
+            
+            if (cleanCardNumber.length < 13 || cleanCardNumber.length > 19) {
+                e.preventDefault();
+                alert('Please enter a valid card number (13-19 digits)');
+                return false;
+            }
+            
+            // Validate expiry date
+            const expiryDate = document.querySelector('input[name="expiry_date"]').value;
+            if (!/^\d{2}\/\d{2}$/.test(expiryDate)) {
+                e.preventDefault();
+                alert('Please enter expiry date in MM/YY format');
+                return false;
+            }
+            
+            // Validate CVV
+            const cvv = document.querySelector('input[name="cvv"]').value;
+            if (!/^\d{3,4}$/.test(cvv)) {
+                e.preventDefault();
+                alert('Please enter a valid CVV (3-4 digits)');
+                return false;
+            }
+        });
+        
+        // Format card number as user types
+        const cardNumberInput = document.querySelector('input[name="card_number"]');
+        if (cardNumberInput) {
+            cardNumberInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\s/g, '');
+                let formatted = '';
+                
+                for (let i = 0; i < value.length; i++) {
+                    if (i > 0 && i % 4 === 0) {
+                        formatted += ' ';
+                    }
+                    formatted += value[i];
+                }
+                
+                e.target.value = formatted;
+            });
+        }
+        
+        // Format expiry date as user types
+        const expiryInput = document.querySelector('input[name="expiry_date"]');
+        if (expiryInput) {
+            expiryInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                
+                if (value.length >= 2) {
+                    e.target.value = value.substring(0, 2) + '/' + value.substring(2, 4);
+                } else {
+                    e.target.value = value;
+                }
+            });
+        }
+        
+        // Restrict CVV to numbers only
+        const cvvInput = document.querySelector('input[name="cvv"]');
+        if (cvvInput) {
+            cvvInput.addEventListener('input', function(e) {
+                e.target.value = e.target.value.replace(/\D/g, '');
+            });
+        }
+    }
+    
+    // Auto-fill address if user has saved address
+    const isAuthenticated = "{{ request.user.is_authenticated }}" === "True";
+    if (isAuthenticated) {
+        const savedAddress = "{{ request.user.customer.address|default:'' }}";
+        if (savedAddress && document.getElementById('address')) {
+            document.getElementById('address').value = savedAddress;
+        }
+    }
+});
+</script>
+{% endblock %}

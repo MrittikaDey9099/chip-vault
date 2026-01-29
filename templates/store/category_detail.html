@@ -1,0 +1,436 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name }} - ChipVault{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Category Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'store:home' %}">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ category.name }}</li>
+                </ol>
+            </nav>
+            
+            <!-- Category Title and Description -->
+            <div class="category-header bg-light p-4 rounded-3">
+                <h1 class="display-6 fw-bold">{{ category.name }}</h1>
+                {% if category.description %}
+                <p class="lead text-muted">{{ category.description }}</p>
+                {% endif %}
+                
+                <!-- Category Stats -->
+                <div class="row mt-3">
+                    <div class="col-md-3">
+                        <div class="stat-box text-center p-3 bg-white rounded shadow-sm">
+                            <h3 class="text-primary mb-0">{{ laptops.count }}</h3>
+                            <small class="text-muted">Products</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-box text-center p-3 bg-white rounded shadow-sm">
+                            <h3 class="text-success mb-0">
+                                {% if min_price and max_price %}
+                                ${{ min_price|floatformat:0 }} - ${{ max_price|floatformat:0 }}
+                                {% else %}
+                                N/A
+                                {% endif %}
+                            </h3>
+                            <small class="text-muted">Price Range</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-box text-center p-3 bg-white rounded shadow-sm">
+                            <h3 class="text-warning mb-0">{{ brands_count }}</h3>
+                            <small class="text-muted">Brands</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-box text-center p-3 bg-white rounded shadow-sm">
+                            <h3 class="text-info mb-0">4.2</h3>
+                            <small class="text-muted">Avg Rating</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Sidebar Filters -->
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Filters</h5>
+                    
+                    <!-- Price Range -->
+                    <div class="mb-4">
+                        <h6 class="mb-3">Price Range</h6>
+                        <div class="price-slider mb-3">
+                            <input type="range" class="form-range" min="{{ min_price|default:0 }}" 
+                                   max="{{ max_price|default:2000 }}" value="{{ max_price|default:2000 }}" 
+                                   id="priceSlider" onchange="updatePriceRange(this.value)">
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span id="minPriceDisplay">${{ min_price|default:0|floatformat:0 }}</span>
+                            <span id="maxPriceDisplay">${{ max_price|default:2000|floatformat:0 }}</span>
+                        </div>
+                        <button class="btn btn-sm btn-primary w-100 mt-2" onclick="applyPriceFilter()">
+                            Apply Price
+                        </button>
+                    </div>
+                    
+                    <!-- Brands Filter -->
+                    {% if brands %}
+                    <div class="mb-4">
+                        <h6 class="mb-3">Brands</h6>
+                        <div class="brands-filter" style="max-height: 200px; overflow-y: auto;">
+                            {% for brand in brands %}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input brand-filter" type="checkbox" 
+                                       value="{{ brand.slug }}" id="brand{{ brand.id }}">
+                                <label class="form-check-label" for="brand{{ brand.id }}">
+                                    {{ brand.name }}
+                                    <small class="text-muted">({{ brand.laptop_count }})</small>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <button class="btn btn-sm btn-outline-primary w-100 mt-2" onclick="applyBrandFilter()">
+                            Apply Brands
+                        </button>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- RAM Filter -->
+                    <div class="mb-4">
+                        <h6 class="mb-3">RAM</h6>
+                        <select class="form-select" id="ramFilter">
+                            <option value="">All RAM</option>
+                            <option value="4GB">4GB</option>
+                            <option value="8GB">8GB</option>
+                            <option value="16GB">16GB</option>
+                            <option value="32GB">32GB</option>
+                            <option value="64GB">64GB</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Storage Filter -->
+                    <div class="mb-4">
+                        <h6 class="mb-3">Storage</h6>
+                        <select class="form-select" id="storageFilter">
+                            <option value="">All Storage</option>
+                            <option value="256GB">256GB SSD</option>
+                            <option value="512GB">512GB SSD</option>
+                            <option value="1TB">1TB SSD</option>
+                            <option value="2TB">2TB SSD</option>
+                            <option value="1TB+">1TB+ HDD</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Clear Filters -->
+                    <button class="btn btn-outline-secondary w-100" onclick="clearFilters()">
+                        <i class="bi bi-x-circle"></i> Clear All Filters
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Subcategories -->
+            {% if subcategories %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Subcategories</h5>
+                    <ul class="list-unstyled">
+                        {% for subcat in subcategories %}
+                        <li class="mb-2">
+                            <a href="{% url 'store:category_detail' subcat.slug %}" 
+                               class="text-decoration-none d-flex justify-content-between align-items-center">
+                                <span>{{ subcat.name }}</span>
+                                <span class="badge bg-light text-dark">{{ subcat.laptop_count }}</span>
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Products Grid -->
+        <div class="col-lg-9">
+            <!-- Sort and View Options -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body py-2">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <span class="text-muted">
+                                Showing {{ laptops.count }} of {{ total_count }} products
+                            </span>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <div class="d-flex justify-content-end align-items-center gap-3">
+                                <span class="text-muted">Sort by:</span>
+                                <select class="form-select w-auto" id="sortSelect" onchange="applySorting()">
+                                    <option value="created_at">Newest</option>
+                                    <option value="price">Price: Low to High</option>
+                                    <option value="-price">Price: High to Low</option>
+                                    <option value="name">Name: A-Z</option>
+                                    <option value="-average_rating">Highest Rated</option>
+                                    <option value="discount_percentage">Best Discount</option>
+                                </select>
+                                
+                                <!-- View Toggle -->
+                                <div class="btn-group" role="group">
+                                    <button type="button" class="btn btn-outline-secondary active" 
+                                            onclick="changeView('grid')">
+                                        <i class="bi bi-grid-3x3-gap"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" 
+                                            onclick="changeView('list')">
+                                        <i class="bi bi-list"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Grid/List View -->
+            <div id="productsView" class="view-grid">
+                {% if laptops %}
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="productsContainer">
+                    {% for laptop in laptops %}
+                    <div class="col">
+                        {% include 'store/components/laptop_card.html' with laptop=laptop %}
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- No Results Message -->
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-laptop display-1 text-muted"></i>
+                    <h3 class="mt-3">No products found</h3>
+                    <p class="text-muted">Try adjusting your filters or come back later</p>
+                    <button class="btn btn-primary" onclick="clearFilters()">
+                        Clear All Filters
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Load More (if paginated) -->
+            {% if laptops.has_other_pages %}
+            <div class="text-center mt-5">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        {% if laptops.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ laptops.previous_page_number }}">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                        
+                        {% for num in laptops.paginator.page_range %}
+                            {% if laptops.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                            {% elif num > laptops.number|add:'-3' and num < laptops.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if laptops.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ laptops.next_page_number }}">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Category Description (Full) -->
+    {% if category.full_description %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h3 class="mb-3">About {{ category.name }}</h3>
+                    <div class="category-full-description">
+                        {{ category.full_description|safe }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.view-grid #productsContainer {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+.view-list #productsContainer {
+    display: block;
+}
+.view-list .col {
+    width: 100%;
+    margin-bottom: 1rem;
+}
+.view-list .card {
+    flex-direction: row !important;
+}
+.view-list .card-img-top {
+    width: 200px !important;
+    height: 200px !important;
+    object-fit: contain;
+}
+.stat-box {
+    transition: transform 0.3s;
+}
+.stat-box:hover {
+    transform: translateY(-5px);
+}
+.brands-filter::-webkit-scrollbar {
+    width: 5px;
+}
+.brands-filter::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+.brands-filter::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+</style>
+
+<script>
+let currentView = 'grid';
+
+function changeView(view) {
+    currentView = view;
+    const productsView = document.getElementById('productsView');
+    const gridBtn = document.querySelector('.btn-group .btn:nth-child(1)');
+    const listBtn = document.querySelector('.btn-group .btn:nth-child(2)');
+    
+    productsView.className = `view-${view}`;
+    
+    if (view === 'grid') {
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+    } else {
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+    }
+}
+
+function updatePriceRange(value) {
+    document.getElementById('maxPriceDisplay').textContent = '$' + value;
+}
+
+function applyPriceFilter() {
+    const minPrice = document.getElementById('priceSlider').min;
+    const maxPrice = document.getElementById('priceSlider').value;
+    const url = new URL(window.location.href);
+    url.searchParams.set('min_price', minPrice);
+    url.searchParams.set('max_price', maxPrice);
+    window.location.href = url.toString();
+}
+
+function applyBrandFilter() {
+    const selectedBrands = Array.from(document.querySelectorAll('.brand-filter:checked'))
+        .map(checkbox => checkbox.value);
+    if (selectedBrands.length > 0) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('brands', selectedBrands.join(','));
+        window.location.href = url.toString();
+    }
+}
+
+function applySorting() {
+    const sortBy = document.getElementById('sortSelect').value;
+    const url = new URL(window.location.href);
+    url.searchParams.set('sort', sortBy);
+    window.location.href = url.toString();
+}
+
+function clearFilters() {
+    window.location.href = window.location.pathname;
+}
+
+// Initialize filters from URL
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    // Set price slider
+    const maxPrice = urlParams.get('max_price') || '{{ max_price|default:2000 }}';
+    document.getElementById('priceSlider').value = maxPrice;
+    document.getElementById('maxPriceDisplay').textContent = '$' + maxPrice;
+    
+    // Set RAM filter
+    const ram = urlParams.get('ram');
+    if (ram) {
+        document.getElementById('ramFilter').value = ram;
+    }
+    
+    // Set storage filter
+    const storage = urlParams.get('storage');
+    if (storage) {
+        document.getElementById('storageFilter').value = storage;
+    }
+    
+    // Set sort select
+    const sort = urlParams.get('sort');
+    if (sort) {
+        document.getElementById('sortSelect').value = sort;
+    }
+    
+    // Check brand checkboxes
+    const brands = urlParams.get('brands');
+    if (brands) {
+        const brandArray = brands.split(',');
+        document.querySelectorAll('.brand-filter').forEach(checkbox => {
+            if (brandArray.includes(checkbox.value)) {
+                checkbox.checked = true;
+            }
+        });
+    }
+    
+    // Apply filters on change
+    document.getElementById('ramFilter').addEventListener('change', function() {
+        const url = new URL(window.location.href);
+        if (this.value) {
+            url.searchParams.set('ram', this.value);
+        } else {
+            url.searchParams.delete('ram');
+        }
+        window.location.href = url.toString();
+    });
+    
+    document.getElementById('storageFilter').addEventListener('change', function() {
+        const url = new URL(window.location.href);
+        if (this.value) {
+            url.searchParams.set('storage', this.value);
+        } else {
+            url.searchParams.delete('storage');
+        }
+        window.location.href = url.toString();
+    });
+});
+</script>
+{% endblock %}

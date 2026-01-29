@@ -1,0 +1,51 @@
+# docker-compose.db.yml - PostgreSQL Database for The Chip Vault
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: chipvault_postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=chipvault_db
+      - POSTGRES_USER=chipvault_user
+      - POSTGRES_PASSWORD=chipvault_password
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8 --locale=C.UTF-8
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chipvault_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - chipvault_db_network
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: chipvault_pgadmin
+    restart: unless-stopped
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@thechipvault.com
+      - PGADMIN_DEFAULT_PASSWORD=admin123
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    networks:
+      - chipvault_db_network
+
+volumes:
+  postgres_data:
+    driver: local
+  pgadmin_data:
+    driver: local
+
+networks:
+  chipvault_db_network:
+    driver: bridge

@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Orders - The Chip Vault{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card" style="background-color: #1a1a2e; border-color: #6b21a8;">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="avatar-circle mx-auto mb-3" style="width: 100px; height: 100px;">
+                            <span style="color: white; font-weight: bold; font-size: 2rem;">{{ user.username|first|upper }}</span>
+                        </div>
+                        <h5 class="card-title mb-1">{{ user.username }}</h5>
+                        <p class="text-muted mb-0">{{ user.email }}</p>
+                    </div>
+                    
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'accounts:profile' %}" 
+                           class="list-group-item list-group-item-action" 
+                           style="background-color: #1a1a2e; border-color: #6b21a8; color: #e2e8f0;">
+                            <i class="fas fa-user me-2"></i>Profile
+                        </a>
+                        <a href="{% url 'accounts:orders' %}" 
+                           class="list-group-item list-group-item-action active" 
+                           style="background-color: rgba(139, 92, 246, 0.1); border-color: #6b21a8; color: #c4b5fd;">
+                            <i class="fas fa-box me-2"></i>My Orders
+                        </a>
+                        <a href="{% url 'accounts:wishlist' %}" 
+                           class="list-group-item list-group-item-action" 
+                           style="background-color: #1a1a2e; border-color: #6b21a8; color: #e2e8f0;">
+                            <i class="fas fa-heart me-2"></i>Wishlist
+                        </a>
+                        <a href="#" 
+                           class="list-group-item list-group-item-action" 
+                           style="background-color: #1a1a2e; border-color: #6b21a8; color: #e2e8f0;">
+                            <i class="fas fa-cog me-2"></i>Settings
+                        </a>
+                        <a href="{% url 'accounts:logout' %}" 
+                           class="list-group-item list-group-item-action" 
+                           style="background-color: #1a1a2e; border-color: #6b21a8; color: #ef4444;">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <div class="card mb-4" style="background-color: #1a1a2e; border-color: #6b21a8;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="card-title mb-0" style="color: #c4b5fd;">
+                            <i class="fas fa-box me-2"></i>My Orders
+                        </h4>
+                        <div class="dropdown">
+                            <button class="btn btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-filter me-2"></i>Filter
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#">All Orders</a></li>
+                                <li><a class="dropdown-item" href="#">Pending</a></li>
+                                <li><a class="dropdown-item" href="#">Processing</a></li>
+                                <li><a class="dropdown-item" href="#">Shipped</a></li>
+                                <li><a class="dropdown-item" href="#">Delivered</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    {% if orders %}
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Date</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr>
+                                    <td>#{{ order.order_number }}</td>
+                                    <td>{{ order.created_at|date:"M d, Y" }}</td>
+                                    <td>{{ order.items.count }} items</td>
+                                    <td>${{ order.total_amount }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if order.status == 'pending' %}bg-warning
+                                            {% elif order.status == 'processing' %}bg-info
+                                            {% elif order.status == 'shipped' %}bg-primary
+                                            {% elif order.status == 'delivered' %}bg-success
+                                            {% else %}bg-danger{% endif %}">
+                                            {{ order.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'orders:detail' order.id %}" class="btn btn-sm" 
+                                           style="background: linear-gradient(45deg, #6b21a8, #8b5cf6); color: white;">
+                                            <i class="fas fa-eye me-1"></i>View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-box-open fa-4x mb-4" style="color: #8b5cf6;"></i>
+                        <h4 style="color: #c4b5fd;">No Orders Yet</h4>
+                        <p class="text-muted mb-4">You haven't placed any orders yet.</p>
+                        <a href="{% url 'store:laptop-list' %}" class="btn" 
+                           style="background: linear-gradient(45deg, #6b21a8, #8b5cf6); color: white;">
+                            <i class="fas fa-shopping-cart me-2"></i>Start Shopping
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

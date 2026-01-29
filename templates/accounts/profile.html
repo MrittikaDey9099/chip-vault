@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile - The Chip Vault{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card" style="background-color: #1a1a2e; border-color: #6b21a8;">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="avatar-circle mx-auto mb-3" style="width: 100px; height: 100px;">
+                            <span style="color: white; font-weight: bold; font-size: 2rem;">{{ user.username|first|upper }}</span>
+                        </div>
+                        <h5 class="card-title mb-1">{{ user.username }}</h5>
+                        <p class="text-muted mb-0">{{ user.email }}</p>
+                    </div>
+                    
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'accounts:profile' %}" 
+                           class="list-group-item list-group-item-action active" 
+                           style="background-color: rgba(139, 92, 246, 0.1); border-color: #6b21a8; color: #c4b5fd;">
+                            <i class="fas fa-user me-2"></i>Profile
+                        </a>
+                        <a href="{% url 'accounts:orders' %}" 
+                           class="list-group-item list-group-item-action" 
+                           style="background-color: #1a1a2e; border-color: #6b21a8; color: #e2e8f0;">
+                            <i class="fas fa-box me-2"></i>My Orders
+                        </a>
+                        <a href="{% url 'accounts:wishlist' %}" 
+                           class="list-group-item list-group-item-action" 
+                           style="background-color: #1a1a2e; border-color: #6b21a8; color: #e2e8f0;">
+                            <i class="fas fa-heart me-2"></i>Wishlist
+                        </a>
+                        <a href="#" 
+                           class="list-group-item list-group-item-action" 
+                           style="background-color: #1a1a2e; border-color: #6b21a8; color: #e2e8f0;">
+                            <i class="fas fa-cog me-2"></i>Settings
+                        </a>
+                        <a href="{% url 'accounts:logout' %}" 
+                           class="list-group-item list-group-item-action" 
+                           style="background-color: #1a1a2e; border-color: #6b21a8; color: #ef4444;">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <div class="card mb-4" style="background-color: #1a1a2e; border-color: #6b21a8;">
+                <div class="card-body">
+                    <h4 class="card-title mb-4" style="color: #c4b5fd;">
+                        <i class="fas fa-user-circle me-2"></i>Profile Information
+                    </h4>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Username</label>
+                                <input type="text" class="form-control" value="{{ user.username }}" 
+                                       style="background-color: #0f0f23; border-color: #6b21a8; color: white;" disabled>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" value="{{ user.email }}" 
+                                       style="background-color: #0f0f23; border-color: #6b21a8; color: white;" disabled>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">First Name</label>
+                                <input type="text" class="form-control" value="{{ user.first_name|default:'' }}" 
+                                       style="background-color: #0f0f23; border-color: #6b21a8; color: white;">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" class="form-control" value="{{ user.last_name|default:'' }}" 
+                                       style="background-color: #0f0f23; border-color: #6b21a8; color: white;">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn" 
+                                style="background: linear-gradient(45deg, #6b21a8, #8b5cf6); color: white;">
+                            <i class="fas fa-save me-2"></i>Update Profile
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Account Stats -->
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card text-center" style="background: linear-gradient(45deg, #1a1a2e, #1e1b4b); border-color: #6b21a8;">
+                        <div class="card-body">
+                            <i class="fas fa-box fa-2x mb-3" style="color: #8b5cf6;"></i>
+                            <h3 class="mb-2" style="color: #c4b5fd;">0</h3>
+                            <p class="mb-0" style="color: #94a3b8;">Total Orders</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card text-center" style="background: linear-gradient(45deg, #1a1a2e, #1e1b4b); border-color: #6b21a8;">
+                        <div class="card-body">
+                            <i class="fas fa-heart fa-2x mb-3" style="color: #ef4444;"></i>
+                            <h3 class="mb-2" style="color: #c4b5fd;">0</h3>
+                            <p class="mb-0" style="color: #94a3b8;">Wishlist Items</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card text-center" style="background: linear-gradient(45deg, #1a1a2e, #1e1b4b); border-color: #6b21a8;">
+                        <div class="card-body">
+                            <i class="fas fa-calendar-alt fa-2x mb-3" style="color: #10b981;"></i>
+                            <h5 class="mb-2" style="color: #c4b5fd;">Member Since</h5>
+                            <p class="mb-0" style="color: #94a3b8;">{{ user.date_joined|date:"M d, Y" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

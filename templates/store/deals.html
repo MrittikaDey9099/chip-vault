@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Hot Deals - The Chip Vault{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4" style="color: var(--accent-color);">
+                <i class="fas fa-fire me-2"></i>Hot Deals & Discounts
+            </h1>
+            <p class="lead mb-4">Save big on our best-selling laptops with exclusive discounts!</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        {% for laptop in laptops %}
+        <div class="col-md-3 mb-4">
+            <div class="product-card h-100">
+                {% if laptop.discount_price %}
+                <span class="discount-badge">-{{ laptop.discount_percentage }}% OFF</span>
+                {% endif %}
+                <img src="{% if laptop.image %}{{ laptop.image.url }}{% else %}{% static 'images/default-laptop.jpg' %}{% endif %}" 
+                     alt="{{ laptop.title }}" class="product-image">
+                <div class="p-3">
+                    <h5 class="product-title">{{ laptop.title }}</h5>
+                    <p class="mb-2">
+                        <span class="product-price">${{ laptop.current_price }}</span>
+                        {% if laptop.discount_price %}
+                        <span class="product-old-price ms-2">${{ laptop.price }}</span>
+                        {% endif %}
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">{{ laptop.processor }} • {{ laptop.ram }}GB RAM</small>
+                        <button class="btn btn-sm btn-outline-primary" 
+                                hx-post="{% url 'store:add-to-cart' laptop.id %}"
+                                hx-target="#cart-count"
+                                hx-swap="outerHTML">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                No deals available at the moment. Check back soon!
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

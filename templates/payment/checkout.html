@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout - The Chip Vault{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-8">
+            <h2 class="mb-4" style="color: #8b5cf6;">Checkout</h2>
+            
+            <div class="card mb-4" style="background-color: #1a1a2e; border-color: #6b21a8;">
+                <div class="card-body">
+                    <h5 class="card-title">Order Summary</h5>
+                    <table class="table table-dark">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart.items.all %}
+                            <tr>
+                                <td>{{ item.laptop.title }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>${{ item.laptop.current_price }}</td>
+                                <td>${{ item.total_price }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                                <td><strong>${{ cart.total_price }}</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="card" style="background-color: #1a1a2e; border-color: #6b21a8;">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">Shipping Information</h5>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" 
+                                   value="{{ user.get_full_name|default:user.username }}" 
+                                   style="background-color: #0f0f23; border-color: #6b21a8; color: white;" disabled>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" 
+                                   value="{{ user.email }}" required
+                                   style="background-color: #0f0f23; border-color: #6b21a8; color: white;">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" name="phone_number" 
+                                   placeholder="+8801XXXXXXXXX" required
+                                   style="background-color: #0f0f23; border-color: #6b21a8; color: white;">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Shipping Address</label>
+                            <textarea class="form-control" name="shipping_address" 
+                                      rows="3" required
+                                      style="background-color: #0f0f23; border-color: #6b21a8; color: white;"></textarea>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Payment Method</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payment_method" 
+                                       id="sslcommerz" value="sslcommerz" checked>
+                                <label class="form-check-label" for="sslcommerz">
+                                    <i class="fas fa-credit-card me-2"></i>SSLCommerz (Card/Mobile Banking)
+                                </label>
+                            </div>
+                            <small class="text-muted">We accept Visa, MasterCard, Amex, bKash, Nagad, Rocket</small>
+                        </div>
+                        
+                        <button type="submit" class="btn w-100" 
+                                style="background: linear-gradient(45deg, #6b21a8, #8b5cf6); color: white;">
+                            <i class="fas fa-lock me-2"></i>Proceed to Secure Payment
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card sticky-top" style="top: 20px; background-color: #1a1a2e; border-color: #6b21a8;">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Order Total</h5>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <span>${{ cart.total_price }}</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Shipping:</span>
+                        <span class="text-success">FREE</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tax:</span>
+                        <span>$0.00</span>
+                    </div>
+                    
+                    <hr style="border-color: #6b21a8;">
+                    
+                    <div class="d-flex justify-content-between mb-4">
+                        <strong>Total:</strong>
+                        <strong>${{ cart.total_price }}</strong>
+                    </div>
+                    
+                    <div class="alert alert-info" style="background-color: #0a0a18; border-color: #6b21a8;">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        <small>Your payment is secured with SSL encryption</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

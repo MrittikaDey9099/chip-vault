@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Brands - The Chip Vault{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4" style="color: var(--accent-color);">
+                <i class="fas fa-tags me-2"></i>Shop by Brand
+            </h1>
+            <p class="lead mb-4">Choose from our wide selection of premium laptop brands.</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        {% for brand in brands %}
+        <div class="col-md-4 mb-4">
+            <div class="brand-card p-4 text-center" style="background-color: var(--card-bg); border-radius: 10px;">
+                {% if brand.logo %}
+                <img src="{{ brand.logo.url }}" alt="{{ brand.name }}" class="img-fluid mb-3" style="max-height: 100px;">
+                {% else %}
+                <div class="brand-icon mb-3">
+                    <i class="fas fa-laptop fa-3x" style="color: var(--primary-light);"></i>
+                </div>
+                {% endif %}
+                <h4>{{ brand.name }}</h4>
+                <p class="text-muted">{{ brand.laptop_set.count }} models available</p>
+                <a href="{% url 'store:laptop-list' %}?brand={{ brand.id }}" 
+                   class="btn" style="background: linear-gradient(45deg, var(--primary-color), var(--primary-light)); color: white;">
+                    Shop Now
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                No brands available yet.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

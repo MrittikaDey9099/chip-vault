@@ -1,0 +1,653 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Premium Laptops - The Chip Vault{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 1px solid #2d3748;
+        border-radius: 12px;
+        overflow: hidden;
+        background: linear-gradient(145deg, #1a202c, #2d3748);
+    }
+    
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        border-color: #8b5cf6;
+    }
+    
+    .product-image {
+        height: 220px;
+        background: linear-gradient(135deg, #0a0a18, #1e1b4b);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .product-image img {
+        max-height: 90%;
+        max-width: 90%;
+        object-fit: contain;
+        transition: transform 0.5s ease;
+    }
+    
+    .product-card:hover .product-image img {
+        transform: scale(1.05);
+    }
+    
+    .badge-featured {
+        background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+        color: white;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+    }
+    
+    .badge-discount {
+        background: linear-gradient(45deg, #10b981, #34d399);
+        color: white;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+    }
+    
+    .price-current {
+        font-size: 1.5rem;
+        font-weight: 800;
+        background: linear-gradient(45deg, #8b5cf6, #c4b5fd);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .price-old {
+        color: #94a3b8;
+        text-decoration: line-through;
+        font-size: 0.9rem;
+    }
+    
+    .spec-icon {
+        width: 24px;
+        height: 24px;
+        background: rgba(139, 92, 246, 0.1);
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #8b5cf6;
+    }
+    
+    .filter-card {
+        background: linear-gradient(145deg, #1a202c, #2d3748);
+        border: 1px solid #2d3748;
+        border-radius: 12px;
+        padding: 20px;
+    }
+    
+    .pagination .page-link {
+        background: #1a202c;
+        border-color: #2d3748;
+        color: #cbd5e0;
+    }
+    
+    .pagination .page-item.active .page-link {
+        background: linear-gradient(45deg, #8b5cf6, #c4b5fd);
+        border-color: #8b5cf6;
+    }
+    
+    .sort-select {
+        background: #1a202c;
+        border-color: #2d3748;
+        color: white;
+        border-radius: 8px;
+        padding: 10px 15px;
+    }
+    
+    .sort-select:focus {
+        border-color: #8b5cf6;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar Filters -->
+        <div class="col-lg-3">
+            <div class="filter-card mb-4">
+                <h5 class="mb-4" style="color: #c4b5fd;">
+                    <i class="fas fa-filter me-2"></i>Filters
+                </h5>
+                
+                <!-- Search -->
+                <div class="mb-4">
+                    <label class="form-label text-light mb-2">Search</label>
+                    <input type="text" class="form-control bg-dark border-dark text-light" 
+                           placeholder="Search laptops..." id="searchInput">
+                </div>
+                
+                <!-- Price Range -->
+                <div class="mb-4">
+                    <label class="form-label text-light mb-2">Price Range</label>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">$0</span>
+                        <span class="text-muted">$5000</span>
+                    </div>
+                    <input type="range" class="form-range" min="0" max="5000" value="5000" id="priceRange">
+                    <div class="mt-2">
+                        <span class="text-light">Up to: <span id="priceValue">$5000</span></span>
+                    </div>
+                </div>
+                
+                <!-- Brands -->
+                <div class="mb-4">
+                    <label class="form-label text-light mb-2">Brands</label>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="brandDell">
+                        <label class="form-check-label text-light" for="brandDell">Dell</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="brandHP">
+                        <label class="form-check-label text-light" for="brandHP">HP</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="brandLenovo">
+                        <label class="form-check-label text-light" for="brandLenovo">Lenovo</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="brandApple">
+                        <label class="form-check-label text-light" for="brandApple">Apple</label>
+                    </div>
+                </div>
+                
+                <!-- RAM -->
+                <div class="mb-4">
+                    <label class="form-label text-light mb-2">RAM</label>
+                    <select class="form-select bg-dark border-dark text-light">
+                        <option>All RAM</option>
+                        <option>8GB</option>
+                        <option>16GB</option>
+                        <option>32GB</option>
+                        <option>64GB</option>
+                    </select>
+                </div>
+                
+                <!-- Storage -->
+                <div class="mb-4">
+                    <label class="form-label text-light mb-2">Storage</label>
+                    <select class="form-select bg-dark border-dark text-light">
+                        <option>All Storage</option>
+                        <option>256GB SSD</option>
+                        <option>512GB SSD</option>
+                        <option>1TB SSD</option>
+                        <option>2TB SSD</option>
+                    </select>
+                </div>
+                
+                <!-- Clear Filters -->
+                <button class="btn btn-outline-light w-100">
+                    <i class="fas fa-times me-2"></i>Clear Filters
+                </button>
+            </div>
+            
+            <!-- Categories Sidebar -->
+            <div class="filter-card">
+                <h5 class="mb-4" style="color: #c4b5fd;">
+                    <i class="fas fa-list me-2"></i>Categories
+                </h5>
+                <div class="list-group list-group-flush">
+                    <a href="#" class="list-group-item list-group-item-action bg-transparent text-light border-dark">
+                        <i class="fas fa-gamepad me-2" style="color: #8b5cf6;"></i>Gaming Laptops
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action bg-transparent text-light border-dark">
+                        <i class="fas fa-briefcase me-2" style="color: #8b5cf6;"></i>Business Laptops
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action bg-transparent text-light border-dark">
+                        <i class="fas fa-graduation-cap me-2" style="color: #8b5cf6;"></i>Student Laptops
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action bg-transparent text-light border-dark">
+                        <i class="fas fa-bolt me-2" style="color: #8b5cf6;"></i>Ultrabooks
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action bg-transparent text-light border-dark">
+                        <i class="fas fa-desktop me-2" style="color: #8b5cf6;"></i>Workstations
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h2 fw-bold" style="color: #c4b5fd;">Premium Laptops</h1>
+                    <p class="text-muted mb-0">Discover our collection of high-performance laptops</p>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="text-light me-3">Sort by:</span>
+                    <select class="sort-select">
+                        <option>Featured</option>
+                        <option>Price: Low to High</option>
+                        <option>Price: High to Low</option>
+                        <option>Newest</option>
+                        <option>Best Rating</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Stats -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-dark border-dark text-center py-3">
+                        <h3 class="mb-0" style="color: #8b5cf6;">{{ laptops|length }}</h3>
+                        <small class="text-muted">Total Products</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-dark border-dark text-center py-3">
+                        <h3 class="mb-0" style="color: #10b981;">12</h3>
+                        <small class="text-muted">New Arrivals</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-dark border-dark text-center py-3">
+                        <h3 class="mb-0" style="color: #f59e0b;">8</h3>
+                        <small class="text-muted">On Sale</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-dark border-dark text-center py-3">
+                        <h3 class="mb-0" style="color: #ef4444;">24</h3>
+                        <small class="text-muted">In High Demand</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Products Grid -->
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                {% for laptop in laptops %}
+                <div class="col">
+                    <div class="product-card h-100">
+                        <!-- Image & Badges -->
+                        <div class="product-image position-relative">
+                            {% if laptop.image %}
+                            <img src="{{ laptop.image.url }}" alt="{{ laptop.name }}">
+                            {% else %}
+                            <i class="fas fa-laptop fa-4x" style="color: #4b5563;"></i>
+                            {% endif %}
+                            
+                            <!-- Badges -->
+                            <div class="position-absolute top-0 start-0 m-3">
+                                {% if laptop.is_featured %}
+                                <span class="badge-featured">FEATURED</span>
+                                {% endif %}
+                            </div>
+                            <div class="position-absolute top-0 end-0 m-3">
+                                {% if laptop.discount_price %}
+                                <span class="badge-discount">-{{ laptop.discount_percentage }}%</span>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Quick Actions -->
+                            <div class="position-absolute bottom-0 end-0 m-3">
+                                <button class="btn btn-sm" 
+                                        style="background: rgba(0,0,0,0.7); color: white; border-radius: 50%; width: 40px; height: 40px;"
+                                        onclick="quickView('{{ laptop.id }}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Product Info -->
+                        <div class="p-4">
+                            <!-- Brand & Category -->
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted small">
+                                    {% if laptop.brand %}{{ laptop.brand.name }}{% else %}Brand{% endif %}
+                                </span>
+                                {% if laptop.in_stock %}
+                                <span class="badge bg-success bg-opacity-25 text-success">In Stock</span>
+                                {% else %}
+                                <span class="badge bg-danger bg-opacity-25 text-danger">Out of Stock</span>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Title -->
+                            <h5 class="mb-3" style="color: #f1f5f9;">{{ laptop.name }}</h5>
+                            
+                            <!-- Specifications -->
+                            <div class="row g-2 mb-3">
+                                {% if laptop.processor %}
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center">
+                                        <div class="spec-icon me-2">
+                                            <i class="fas fa-microchip fa-xs"></i>
+                                        </div>
+                                        <small class="text-muted">{{ laptop.processor|truncatechars:15 }}</small>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% if laptop.ram %}
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center">
+                                        <div class="spec-icon me-2">
+                                            <i class="fas fa-memory fa-xs"></i>
+                                        </div>
+                                        <small class="text-muted">{{ laptop.ram }}</small>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% if laptop.storage %}
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center">
+                                        <div class="spec-icon me-2">
+                                            <i class="fas fa-hdd fa-xs"></i>
+                                        </div>
+                                        <small class="text-muted">{{ laptop.storage }}</small>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% if laptop.graphics %}
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center">
+                                        <div class="spec-icon me-2">
+                                            <i class="fas fa-video fa-xs"></i>
+                                        </div>
+                                        <small class="text-muted">GPU</small>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Price & Rating -->
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    {% if laptop.discount_price %}
+                                    <div class="d-flex align-items-center">
+                                        <span class="price-current">${{ laptop.discount_price }}</span>
+                                        <span class="price-old ms-2">${{ laptop.price }}</span>
+                                    </div>
+                                    {% else %}
+                                    <span class="price-current">${{ laptop.price }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="text-warning">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                    <small class="text-muted ms-1">4.5</small>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'store:laptop_detail' laptop.id %}" 
+                                   class="btn btn-outline-light">
+                                    <i class="fas fa-info-circle me-2"></i>View Details
+                                </a>
+                                <div class="d-flex gap-2">
+                                    {% if laptop.in_stock %}
+                                    <button class="btn flex-fill" 
+                                            style="background: linear-gradient(45deg, #8b5cf6, #c4b5fd); color: white;"
+                                            onclick="addToCart('{{ laptop.id }}')">
+                                        <i class="fas fa-cart-plus me-2"></i>Add to Cart
+                                    </button>
+                                    <button class="btn btn-outline-primary flex-fill"
+                                            onclick="addToWishlist('{{ laptop.id }}')">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                    {% else %}
+                                    <button class="btn btn-secondary flex-fill" disabled>
+                                        <i class="fas fa-bell me-2"></i>Notify Me
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <!-- No Results -->
+                <div class="col-12">
+                    <div class="card bg-dark border-dark text-center py-5">
+                        <i class="fas fa-laptop fa-4x mb-3" style="color: #4b5563;"></i>
+                        <h3 class="text-light mb-3">No Laptops Found</h3>
+                        <p class="text-muted mb-4">Try adjusting your filters or search criteria</p>
+                        <button class="btn" style="background: linear-gradient(45deg, #8b5cf6, #c4b5fd); color: white;">
+                            <i class="fas fa-redo me-2"></i>Reset Filters
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if laptops.has_other_pages %}
+            <nav aria-label="Page navigation" class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if laptops.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ laptops.previous_page_number }}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for num in laptops.paginator.page_range %}
+                        {% if laptops.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                        {% elif num > laptops.number|add:'-3' and num < laptops.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if laptops.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ laptops.next_page_number }}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            
+            <!-- Featured Brands -->
+            <div class="mt-5">
+                <h4 class="mb-4" style="color: #c4b5fd;">
+                    <i class="fas fa-crown me-2"></i>Featured Brands
+                </h4>
+                <div class="row g-3">
+                    <div class="col-md-2 col-4">
+                        <div class="card bg-dark border-dark text-center py-3 brand-card">
+                            <i class="fab fa-apple fa-2x mb-2" style="color: #a3a3a3;"></i>
+                            <small class="text-muted">Apple</small>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-4">
+                        <div class="card bg-dark border-dark text-center py-3 brand-card">
+                            <i class="fas fa-laptop fa-2x mb-2" style="color: #0071c5;"></i>
+                            <small class="text-muted">Dell</small>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-4">
+                        <div class="card bg-dark border-dark text-center py-3 brand-card">
+                            <i class="fas fa-laptop fa-2x mb-2" style="color: #0096d6;"></i>
+                            <small class="text-muted">HP</small>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-4">
+                        <div class="card bg-dark border-dark text-center py-3 brand-card">
+                            <i class="fas fa-laptop fa-2x mb-2" style="color: #e2231a;"></i>
+                            <small class="text-muted">Lenovo</small>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-4">
+                        <div class="card bg-dark border-dark text-center py-3 brand-card">
+                            <i class="fas fa-laptop fa-2x mb-2" style="color: #000000;"></i>
+                            <small class="text-muted">Asus</small>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-4">
+                        <div class="card bg-dark border-dark text-center py-3 brand-card">
+                            <i class="fas fa-laptop fa-2x mb-2" style="color: #83b81a;"></i>
+                            <small class="text-muted">Acer</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick View Modal -->
+<div class="modal fade" id="quickViewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="background: linear-gradient(145deg, #1a202c, #2d3748);">
+            <div class="modal-header border-dark">
+                <h5 class="modal-title text-light">Quick View</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Content loaded via JavaScript -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Price range slider
+    const priceRange = document.getElementById('priceRange');
+    const priceValue = document.getElementById('priceValue');
+    
+    priceRange.addEventListener('input', function() {
+        priceValue.textContent = '$' + this.value;
+    });
+    
+    // Quick view function
+    function quickView(laptopId) {
+        // In a real application, you would fetch product data via AJAX
+        const modal = new bootstrap.Modal(document.getElementById('quickViewModal'));
+        modal.show();
+        
+        // For now, just show a message
+        document.querySelector('#quickViewModal .modal-body').innerHTML = `
+            <div class="text-center py-5">
+                <i class="fas fa-spinner fa-spin fa-2x mb-3" style="color: #8b5cf6;"></i>
+                <p class="text-light">Loading product details...</p>
+            </div>
+        `;
+        
+        // Simulate API call
+        setTimeout(() => {
+            document.querySelector('#quickViewModal .modal-body').innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="product-image" style="height: 300px;">
+                            <i class="fas fa-laptop fa-5x" style="color: #4b5563;"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h4 class="text-light mb-3">Product Preview</h4>
+                        <p class="text-muted">Quick view feature would show product details here.</p>
+                        <a href="/laptop/${laptopId}/" class="btn" 
+                           style="background: linear-gradient(45deg, #8b5cf6, #c4b5fd); color: white;">
+                            View Full Details
+                        </a>
+                    </div>
+                </div>
+            `;
+        }, 1000);
+    }
+    
+    // Add to cart function
+    function addToCart(laptopId) {
+        // Show loading state
+        const event = new Event('cartUpdate');
+        document.dispatchEvent(event);
+        
+        // Show success message
+        showNotification('Added to cart successfully!', 'success');
+    }
+    
+    // Add to wishlist function
+    function addToWishlist(laptopId) {
+        showNotification('Added to wishlist!', 'info');
+    }
+    
+    // Notification function
+    function showNotification(message, type) {
+        const alert = document.createElement('div');
+        alert.className = `alert alert-${type} position-fixed top-3 end-3`;
+        alert.style.zIndex = '9999';
+        alert.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close btn-close-white ms-3" onclick="this.parentElement.parentElement.remove()"></button>
+            </div>
+        `;
+        document.body.appendChild(alert);
+        
+        // Auto remove after 3 seconds
+        setTimeout(() => {
+            if (alert.parentElement) {
+                alert.remove();
+            }
+        }, 3000);
+    }
+    
+    // Filter functionality
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const cards = document.querySelectorAll('.product-card');
+        
+        cards.forEach(card => {
+            const title = card.querySelector('h5').textContent.toLowerCase();
+            if (title.includes(searchTerm)) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+    
+    // Initialize tooltips
+    document.addEventListener('DOMContentLoaded', function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+    
+    // Brand cards hover effect
+    const brandCards = document.querySelectorAll('.brand-card');
+    brandCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.borderColor = '#8b5cf6';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.borderColor = '#2d3748';
+        });
+    });
+</script>
+{% endblock %}

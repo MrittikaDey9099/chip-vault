@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment Successful - The Chip Vault{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card" style="background-color: #1a1a2e; border-color: #10b981;">
+                <div class="card-body py-5">
+                    <div class="success-icon mb-4">
+                        <i class="fas fa-check-circle fa-5x" style="color: #10b981;"></i>
+                    </div>
+                    
+                    <h2 class="mb-3" style="color: #10b981;">Payment Successful!</h2>
+                    <p class="lead mb-4">Thank you for your purchase. Your order has been confirmed.</p>
+                    
+                    <div class="order-details mb-5">
+                        <div class="row justify-content-center">
+                            <div class="col-md-6">
+                                <div class="card mb-3" style="background-color: #0a0a18;">
+                                    <div class="card-body">
+                                        <h6 class="card-subtitle mb-2 text-muted">Order Number</h6>
+                                        <h5 class="card-title">{{ order.order_number }}</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card mb-3" style="background-color: #0a0a18;">
+                                    <div class="card-body">
+                                        <h6 class="card-subtitle mb-2 text-muted">Amount Paid</h6>
+                                        <h5 class="card-title">${{ order.total_amount }}</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if payment %}
+                        <div class="card mb-3" style="background-color: #0a0a18;">
+                            <div class="card-body">
+                                <h6 class="card-subtitle mb-2 text-muted">Payment Details</h6>
+                                <p class="mb-1">Transaction ID: {{ payment.tran_id }}</p>
+                                {% if payment.bank_tran_id %}
+                                <p class="mb-1">Bank Transaction ID: {{ payment.bank_tran_id }}</p>
+                                {% endif %}
+                                {% if payment.card_type %}
+                                <p class="mb-0">Paid with: {{ payment.card_type }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'orders:detail' order.id %}" class="btn w-100" 
+                               style="background: linear-gradient(45deg, #6b21a8, #8b5cf6); color: white;">
+                                <i class="fas fa-box me-2"></i>View Order Details
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'store:home' %}" class="btn w-100 btn-outline-light">
+                                <i class="fas fa-home me-2"></i>Continue Shopping
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <p class="text-muted">
+                            <i class="fas fa-envelope me-2"></i>
+                            A confirmation email has been sent to {{ user.email }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

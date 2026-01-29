@@ -1,0 +1,321 @@
+<!-- templates/cart/cart_detail.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart - The Chip Vault{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">🛒 Your Shopping Cart</h1>
+    
+    {% if messages %}
+    <div class="mb-4">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    {% if cart_items %}
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Product</th>
+                                        <th scope="col">Price</th>
+                                        <th scope="col">Quantity</th>
+                                        <th scope="col">Total</th>
+                                        <th scope="col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in cart_items %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                {% if item.laptop.image %}
+                                                    <img src="{{ item.laptop.image.url }}" 
+                                                         alt="{{ item.laptop.name }}" 
+                                                         class="img-thumbnail me-3" 
+                                                         style="width: 80px; height: 80px; object-fit: cover;">
+                                                {% else %}
+                                                    <img src="{% static 'images/default-laptop.jpg' %}" 
+                                                         alt="Default Laptop" 
+                                                         class="img-thumbnail me-3" 
+                                                         style="width: 80px; height: 80px; object-fit: cover;">
+                                                {% endif %}
+                                                <div>
+                                                    <h6 class="mb-1">{{ item.laptop.name }}</h6>
+                                                    <small class="text-muted d-block">
+                                                        {{ item.laptop.brand.name }}
+                                                    </small>
+                                                    <small class="text-muted">
+                                                        {{ item.laptop.display_processor|default:"" }} 
+                                                        {% if item.laptop.display_processor and item.laptop.display_ram %} | {% endif %}
+                                                        {{ item.laptop.display_ram|default:"" }}
+                                                        {% if item.laptop.display_ram and item.laptop.display_storage %} | {% endif %}
+                                                        {{ item.laptop.display_storage|default:"" }}
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="align-middle">
+                                            {% if item.laptop.discount_price %}
+                                            <div>
+                                                <strong class="text-danger">${{ item.laptop.discount_price|floatformat:2 }}</strong>
+                                                <small class="text-muted text-decoration-line-through d-block">
+                                                    ${{ item.laptop.price|floatformat:2 }}
+                                                </small>
+                                            </div>
+                                            {% else %}
+                                            <strong>${{ item.laptop.price|floatformat:2 }}</strong>
+                                            {% endif %}
+                                        </td>
+                                        <td class="align-middle">
+                                            <form method="post" action="{% url 'cart:update_cart' item.id %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <div class="input-group input-group-sm" style="width: 120px;">
+                                                    <button type="button" class="btn btn-outline-secondary btn-sm" 
+                                                            onclick="decreaseQuantity(this)">-</button>
+                                                    <input type="number" name="quantity" 
+                                                           value="{{ item.quantity }}" 
+                                                           min="1" max="{{ item.laptop.stock }}" 
+                                                           class="form-control form-control-sm text-center">
+                                                    <button type="button" class="btn btn-outline-secondary btn-sm" 
+                                                            onclick="increaseQuantity(this, '{{ item.laptop.stock }}')">+</button>
+                                                </div>
+                                                <button type="submit" class="btn btn-link btn-sm mt-1">Update</button>
+                                            </form>
+                                        </td>
+                                        <td class="align-middle">
+                                            <strong>${{ item.total|floatformat:2 }}</strong>
+                                        </td>
+                                        <td class="align-middle">
+                                            <a href="{% url 'cart:remove_from_cart' item.id %}" 
+                                               class="btn btn-outline-danger btn-sm"
+                                               onclick="return confirm('Remove this item from cart?')">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-3 d-flex justify-content-between">
+                    <a href="{% url 'store:laptop_list' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left me-2"></i> Continue Shopping
+                    </a>
+                    <a href="{% url 'cart:clear_cart' %}" 
+                       class="btn btn-outline-danger"
+                       onclick="return confirm('Clear entire cart? This cannot be undone.')">
+                        <i class="fas fa-trash me-2"></i> Clear Cart
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card shadow-sm sticky-top" style="top: 20px;">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Order Summary</h5>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal ({{ cart_count }} items)</span>
+                            <strong>${{ cart_total|floatformat:2 }}</strong>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Shipping</span>
+                            <span>
+                                {% if shipping == 0 %}
+                                    <span class="text-success">FREE</span>
+                                {% else %}
+                                    ${{ shipping|floatformat:2 }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tax (10%)</span>
+                            <strong>${{ cart_tax|floatformat:2 }}</strong>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between mb-4">
+                            <h5>Total</h5>
+                            <h4 class="text-primary">${{ grand_total|floatformat:2 }}</h4>
+                        </div>
+                        
+                        <!-- FIXED CHECKOUT BUTTON - Using direct URL -->
+                        <a href="/orders/checkout/" class="btn btn-primary btn-lg w-100 mb-3">
+                            <i class="fas fa-lock me-2"></i> Proceed to Checkout
+                        </a>
+                        
+                        <p class="text-muted small text-center">
+                            <i class="fas fa-shield-alt me-1"></i> Secure checkout • 30-day returns
+                        </p>
+                        
+                        <div class="mt-4">
+                            <h6 class="mb-2">We Accept</h6>
+                            <div class="d-flex gap-3">
+                                <i class="fab fa-cc-visa fa-2x text-primary"></i>
+                                <i class="fab fa-cc-mastercard fa-2x text-danger"></i>
+                                <i class="fab fa-cc-amex fa-2x text-info"></i>
+                                <i class="fab fa-cc-paypal fa-2x text-primary"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Free Shipping Progress Bar -->
+                {% if cart_total < 500 %}
+                <div class="card shadow-sm mt-3">
+                    <div class="card-body">
+                        <h6 class="card-title mb-2">
+                            <i class="fas fa-shipping-fast text-primary me-2"></i>
+                            Free Shipping
+                        </h6>
+                        <p class="small text-muted mb-2">Spend ${{ 500|add:"-"|add:cart_total|floatformat:2 }} more to get FREE shipping!</p>
+                        
+                        <div class="progress mb-2" style="height: 8px;">
+                            {% widthratio cart_total 500 100 as progress_percent %}
+                            {% if progress_percent > 100 %}
+                            <div class="progress-bar bg-success" 
+                                 role="progressbar" 
+                                 style="width: 100%;"
+                                 aria-valuenow="100" 
+                                 aria-valuemin="0" 
+                                 aria-valuemax="100">
+                            </div>
+                            {% else %}
+                            <div class="progress-bar bg-success" 
+                                 role="progressbar" 
+                                 data-width="{{ progress_percent }}"
+                                 aria-valuenow="{{ progress_percent }}" 
+                                 aria-valuemin="0" 
+                                 aria-valuemax="100">
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="d-flex justify-content-between small">
+                            <span>${{ cart_total|floatformat:2 }}</span>
+                            <span>$500.00</span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Cart Tips -->
+                <div class="card shadow-sm mt-3">
+                    <div class="card-body">
+                        <h6 class="card-title mb-3">
+                            <i class="fas fa-lightbulb text-warning me-2"></i>
+                            Shopping Tips
+                        </h6>
+                        <ul class="list-unstyled small mb-0">
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Free shipping on orders over $500
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Secure checkout with SSL encryption
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                30-day money-back guarantee
+                            </li>
+                            <li>
+                                <i class="fas fa-check text-success me-2"></i>
+                                Free technical support for 1 year
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-shopping-cart fa-5x text-muted opacity-50"></i>
+            </div>
+            <h3 class="mb-3">Your cart is empty</h3>
+            <p class="text-muted mb-4">Looks like you haven't added any laptops to your cart yet.</p>
+            <a href="{% url 'store:laptop_list' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-laptop me-2"></i> Browse Laptops
+            </a>
+            <div class="mt-4">
+                <p class="text-muted small">Need help choosing? <a href="#" class="text-decoration-none">Chat with our experts</a></p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Quantity control functions
+function increaseQuantity(button, maxStock) {
+    const input = button.parentNode.querySelector('input[type=number]');
+    let value = parseInt(input.value);
+    
+    if (value < maxStock) {
+        input.value = value + 1;
+        input.closest('form').submit();
+    } else {
+        alert(`Only ${maxStock} units available in stock`);
+    }
+}
+
+function decreaseQuantity(button) {
+    const input = button.parentNode.querySelector('input[type=number]');
+    let value = parseInt(input.value);
+    
+    if (value > 1) {
+        input.value = value - 1;
+        input.closest('form').submit();
+    }
+}
+
+// Validate quantity on change
+document.querySelectorAll('input[name="quantity"]').forEach(input => {
+    input.addEventListener('change', function() {
+        const maxStock = parseInt(this.max);
+        let value = parseInt(this.value);
+        
+        if (isNaN(value) || value < 1) {
+            this.value = 1;
+        } else if (value > maxStock) {
+            this.value = maxStock;
+            alert(`Only ${maxStock} units available in stock`);
+        }
+        
+        // Auto-submit if value changed
+        if (this.value !== this.defaultValue) {
+            this.closest('form').submit();
+        }
+    });
+});
+
+// Update progress bar width on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const progressBar = document.querySelector('.progress-bar');
+    if (progressBar && progressBar.style.width === '') {
+        // Set width from data attribute if not already set
+        const width = progressBar.getAttribute('aria-valuenow') + '%';
+        progressBar.style.width = width;
+    }
+});
+</script>
+{% endblock %}

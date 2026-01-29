@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment Failed - The Chip Vault{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card" style="background-color: #1a1a2e; border-color: #ef4444;">
+                <div class="card-body py-5">
+                    <div class="error-icon mb-4">
+                        <i class="fas fa-times-circle fa-5x" style="color: #ef4444;"></i>
+                    </div>
+                    
+                    <h2 class="mb-3" style="color: #ef4444;">Payment Failed</h2>
+                    <p class="lead mb-4">We're sorry, but your payment could not be processed.</p>
+                    
+                    {% if payment %}
+                    <div class="card mb-4" style="background-color: #0a0a18;">
+                        <div class="card-body">
+                            <h6 class="card-subtitle mb-2 text-muted">Transaction Details</h6>
+                            <p class="mb-1">Transaction ID: {{ payment.tran_id }}</p>
+                            <p class="mb-0">Status: <span class="text-danger">Failed</span></p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="alert alert-warning mb-4" style="background-color: #0a0a18; border-color: #f59e0b;">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Possible reasons for failure:</strong>
+                        <ul class="mb-0 mt-2 text-start">
+                            <li>Insufficient balance</li>
+                            <li>Incorrect card details</li>
+                            <li>Network issues</li>
+                            <li>Transaction timeout</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'payment:checkout' %}" class="btn w-100" 
+                               style="background: linear-gradient(45deg, #6b21a8, #8b5cf6); color: white;">
+                                <i class="fas fa-credit-card me-2"></i>Try Payment Again
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'store:home' %}" class="btn w-100 btn-outline-light">
+                                <i class="fas fa-home me-2"></i>Return to Home
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <p class="text-muted">
+                            Need help? <a href="mailto:support@thechipvault.com" class="text-decoration-none" style="color: #8b5cf6;">
+                                Contact our support team
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register - The Chip Vault{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card" style="background-color: #1a1a2e; border-color: #6b21a8;">
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <div class="avatar-circle mx-auto mb-3" style="width: 80px; height: 80px; background: linear-gradient(45deg, #6b21a8, #8b5cf6);">
+                            <i class="fas fa-user-plus fa-2x"></i>
+                        </div>
+                        <h3 class="card-title" style="color: #c4b5fd;">Create Account</h3>
+                        <p class="text-muted">Join The Chip Vault community</p>
+                    </div>
+                    
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            Please correct the errors below.
+                        </div>
+                        {% endif %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_username" class="form-label">Username *</label>
+                                <input type="text" name="username" id="id_username" 
+                                       class="form-control {% if form.username.errors %}is-invalid{% endif %}" 
+                                       required value="{{ form.username.value|default:'' }}"
+                                       style="background-color: #0f0f23; border-color: #6b21a8; color: white;">
+                                {% if form.username.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.username.errors.0 }}
+                                </div>
+                                {% endif %}
+                                <small class="text-muted">Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.</small>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="id_email" class="form-label">Email *</label>
+                                <input type="email" name="email" id="id_email" 
+                                       class="form-control {% if form.email.errors %}is-invalid{% endif %}" 
+                                       required value="{{ form.email.value|default:'' }}"
+                                       style="background-color: #0f0f23; border-color: #6b21a8; color: white;">
+                                {% if form.email.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.email.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_password1" class="form-label">Password *</label>
+                                <input type="password" name="password1" id="id_password1" 
+                                       class="form-control {% if form.password1.errors %}is-invalid{% endif %}" 
+                                       required
+                                       style="background-color: #0f0f23; border-color: #6b21a8; color: white;">
+                                {% if form.password1.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.password1.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="id_password2" class="form-label">Confirm Password *</label>
+                                <input type="password" name="password2" id="id_password2" 
+                                       class="form-control {% if form.password2.errors %}is-invalid{% endif %}" 
+                                       required
+                                       style="background-color: #0f0f23; border-color: #6b21a8; color: white;">
+                                {% if form.password2.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.password2.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms" required>
+                                <label class="form-check-label" for="terms" style="color: #94a3b8;">
+                                    I agree to the <a href="#" class="text-decoration-none" style="color: #8b5cf6;">Terms of Service</a> and <a href="#" class="text-decoration-none" style="color: #8b5cf6;">Privacy Policy</a>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn w-100 mb-3" 
+                                style="background: linear-gradient(45deg, #6b21a8, #8b5cf6); color: white;">
+                            <i class="fas fa-user-plus me-2"></i>Create Account
+                        </button>
+                        
+                        <div class="text-center">
+                            <p class="text-muted mb-0">Already have an account?</p>
+                            <a href="{% url 'accounts:login' %}" class="btn btn-outline-light w-100 mt-2">
+                                <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Password Requirements -->
+            <div class="card mt-4" style="background-color: #1a1a2e; border-color: #6b21a8;">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2" style="color: #c4b5fd;">
+                        <i class="fas fa-shield-alt me-2"></i>Password Requirements
+                    </h6>
+                    <ul class="list-unstyled mb-0" style="color: #94a3b8;">
+                        <li><i class="fas fa-check-circle me-2" style="color: #10b981;"></i>Minimum 8 characters</li>
+                        <li><i class="fas fa-check-circle me-2" style="color: #10b981;"></i>Can't be entirely numeric</li>
+                        <li><i class="fas fa-check-circle me-2" style="color: #10b981;"></i>Can't be too common</li>
+                        <li><i class="fas fa-check-circle me-2" style="color: #10b981;"></i>Can't be too similar to your username</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

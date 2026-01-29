@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment Cancelled - The Chip Vault{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card" style="background-color: #1a1a2e; border-color: #f59e0b;">
+                <div class="card-body py-5">
+                    <div class="warning-icon mb-4">
+                        <i class="fas fa-ban fa-5x" style="color: #f59e0b;"></i>
+                    </div>
+                    
+                    <h2 class="mb-3" style="color: #f59e0b;">Payment Cancelled</h2>
+                    <p class="lead mb-4">Your payment has been cancelled.</p>
+                    
+                    <div class="card mb-4" style="background-color: #0a0a18;">
+                        <div class="card-body">
+                            <p class="mb-0">You can complete your purchase later. Your cart items have been saved.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row justify-content-center">
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'cart:view' %}" class="btn w-100" 
+                               style="background: linear-gradient(45deg, #6b21a8, #8b5cf6); color: white;">
+                                <i class="fas fa-shopping-cart me-2"></i>Return to Cart
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'store:home' %}" class="btn w-100 btn-outline-light">
+                                <i class="fas fa-home me-2"></i>Continue Shopping
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
